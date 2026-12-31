@@ -1,13 +1,13 @@
 # Handoff
 
-**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP01 and the core workflow, in parallel with CP00.2–3 evidence and proposal reconciliation. Lead to verify official group filing instructions before submission. No implementation or product tests yet.
+**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — verify CP01 CI and Vercel sign-in/deployment, in parallel with CP00.2–3 evidence and proposal reconciliation. Lead to verify official group filing instructions before submission. Foundation preview implemented on cp01/foundation. Synthetic local rules only.
 
 [Commit checklist](PLAN.md) · [Tests](QA.md) · [Decisions](RECORDS.md)
 
 | Gate | Deliverable | State | Evidence / PR | Reviewer / date |
 |---|---|---|---|---|
 | CP00 | Validate the problem and event rules | In progress | [Audit](CP00-AUDIT.md) | 31 Dec 2026 |
-| CP01 | Create a deployable foundation | Pending | — | — |
+| CP01 | Create a deployable foundation | In review | npm build, typecheck, lint, 5 Vitest checks, Chrome 390 and 1280 px × 3 passed after static navigation fix. Fresh CI and signed-out preview checks pending. | 31 Dec 2026 |
 | CP02 | Protect input before transmission | Pending | — | — |
 | CP03 | Extract and verify requirements | Pending | — | — |
 | CP04 | Finish the standalone review flow | Pending | — | — |

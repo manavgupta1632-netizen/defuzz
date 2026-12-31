@@ -37,3 +37,5 @@ Keep a private record of deadline, submitted revision, submitter, time and recei
 - Source document attributes initial planning and logo concept to Claude. Asset use pending confirmation.
 - Codex assisted with checkpoint planning, documentation and repository setup.
 - Before release record actual model versions, coding tools, templates, services, packages, font licenses, team contributions and usage of generated material. Keep credentials and personal details private.
+
+- CP01 uses Next.js static export, locally bundled Inter and EB Garamond, Lucide and a deterministic English rule subset. Codex assisted with application code, tests and CI. Local synthetic sample replaces any model stub. Native navigation avoids intermittent blank static transitions. No server, persistent storage or third-party inference yet.
