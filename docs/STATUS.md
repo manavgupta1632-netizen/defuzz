@@ -1,12 +1,12 @@
 # Handoff
 
-**Next action — CP00.1.** Obtain the actual organizer brief and build window, identify team members, then record verified constraints in RECORDS. Research and synthetic fixture planning can proceed independently. No implementation, service accounts, hosting or user tests are claimed complete.
+**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP01 and the core workflow, in parallel with CP00.2–3 evidence and proposal reconciliation. Lead to verify official group filing instructions before submission. No implementation or product tests yet.
 
 [Commit checklist](PLAN.md) · [Tests](QA.md) · [Decisions](RECORDS.md)
 
 | Gate | Deliverable | State | Evidence / PR | Reviewer / date |
 |---|---|---|---|---|
-| CP00 | Validate the problem and event rules | Ready | — | — |
+| CP00 | Validate the problem and event rules | In progress | [Audit](CP00-AUDIT.md) | 31 Dec 2026 |
 | CP01 | Create a deployable foundation | Pending | — | — |
 | CP02 | Protect input before transmission | Pending | — | — |
 | CP03 | Extract and verify requirements | Pending | — | — |

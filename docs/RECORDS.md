@@ -4,15 +4,15 @@ Planning baseline adapted from Defuzz Master Plan dated 31 December 2026. The or
 
 ## Open decisions for CP00
 
-- [ ] Record source, timezone, deadlines, allowed pre-build work, eligible prior assets, naming, public repo rules, AI disclosures, video length and applicable rounds.
-- [ ] Confirm team size, GitHub handles, availability, service owners and spending limits. Invite only named collaborators with approval.
+See [verified dates, team scope, submission requirements and open conflict](CP00-AUDIT.md). Keep any organizer clarification private and record its operational outcome here.
+- [ ] Three roles identified in proposal. Confirm GitHub handles, availability, service owners and spending limits. Invite only named collaborators with approval.
 - [ ] Confirm website-first scope, acceptance of unresolved sign-off items and treatment of typed names. Verify retention, provider data use and deletion before using real data.
 - [ ] Verify brand availability and rights to fonts and logo. No project license selected yet.
 - [ ] Recheck current tool versions, pricing, provider quotas and hosting terms before provisioning. Record exact model and fallback.
 
 ## Baseline decisions
 
-Keep all F1–F14 in the target, F15 optional. Prioritize the client loop, scope comparison and privacy preview. Mask before any extraction. Keep binary scoring until evidence supports changing it. Separate evidence rows support conflicts. Bind links to revisions to avoid accidental stale approval. Prefer polling over sockets for the first version.
+Keep all F1–F14 in the target, F15 optional. Prioritize the client loop, scope comparison and privacy preview. Mask before any extraction. Reconcile scoring with Round 1 before CP09. Separate evidence rows support conflicts. Bind links to revisions to avoid accidental stale approval. Prefer polling over sockets for the first version.
 
 Proposals only — partial score credit and a generated client reply. Revisit after usability tests. Roadmap — Telegram, WhatsApp, Devanagari and other languages, files and voice, PDF, team accounts and identity verification. None are release gates.
 
@@ -26,8 +26,8 @@ Ask about the last unclear request, assumptions, resulting work, current clarifi
 
 | Round | Evidence needed | Status |
 |---|---|---|
-| Plan | Problem and evidence, users, solution, workflow, technical plan, originality, feasibility, impact | Pending |
-| Build | Deployed link, repo, architecture, integrations, feedback, three improvements, individual contributions | Pending |
+| Plan | Problem and evidence, users, solution, workflow, technical plan, originality, feasibility, impact | Selected for Round 2 |
+| Build | Deployed link, repo, architecture, integrations, feedback, updated PDF, plan changes, three future improvements, individual contributions | Pending |
 | Finish | Final links, report or slides, evaluation, fixes, privacy, accessibility, limitations, roadmap, required participant details | Pending |
 
 Keep a private record of deadline, submitted revision, submitter, time and receipt per round. Confirm each round's actual requirements before submission.

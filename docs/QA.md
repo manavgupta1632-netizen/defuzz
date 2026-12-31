@@ -28,6 +28,10 @@ These are specifications, not executed tests. Use Vitest for pure logic, integra
 | Q22 | Keyboard, 200% zoom, phone, slow network and reduced motion | Visible focus and status text, readable layout, recoverable actions and working sample. |
 | Q23 | Full signed-out demo, simulated provider outage and fresh deployment | Sample labeled, no secret in bundles/logs, retry works, links resolve on second device. |
 | Q24 | Expand graph and navigate equivalent list | Same items, evidence activation, marked suggestions, zero additional provider calls. |
+| Q25 | Use a private window without credentials or model key. Paste a new request, edit and copy, close without saving. | Real rules-based review works, original stays visible, no stored project. Explicit save explains retention and deletion. |
+| Q26 | “Five pages, contact form, no login. We supply photos by 5 May. Launch ASAP.” | Quote each stated item and ASAP. Photo date is not launch date. Ask for page names, text owner, acceptance and launch date. Login excluded. Manual status correction persists without inventing a quote. |
+| Q27 | Client changes five pages to seven after an owner edit. Reject, ask again, then compare and approve a fresh reply. | Both values visible. Rejection preserves brief. New question link scoped correctly. No silent overwrite. |
+| Q28 | Download Markdown and print to PDF with unresolved decisions and edited checklist. | Both outputs match reviewed content, preserve placeholders and omit private notes and tokens. |
 
 ## Results protocol
 
