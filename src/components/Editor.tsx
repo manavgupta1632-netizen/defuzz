@@ -60,7 +60,7 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
     const saved=initial?.snapshot;
     return saved && draft.changes===saved.draft.changes && draft.excluded===saved.draft.excluded
       ? {...current,outputs:saved.outputs,pending:saved.pending}:current;
-  },[items,draft.changes,initial]);
+  },[items,draft.changes,draft.excluded,initial]);
   const [expanded,expand]=useState(initial?.snapshot.expanded??false);
   const dirty=record && (record.snapshot.draft!==draft || record.snapshot.language!==language || record.snapshot.expanded!==expanded);
   const more=language==="en"?"enMore":"hiMore";

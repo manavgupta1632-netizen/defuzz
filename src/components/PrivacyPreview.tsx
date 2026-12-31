@@ -3,6 +3,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
 import { labelPattern, mask, problem, type Span } from "@/lib/privacy/mask";
+import {mixedSample} from "@/data/sample";
 
 const subscribe = () => () => {};
 const privateField = {
@@ -80,7 +81,7 @@ export default function PrivacyPreview({sample,isSample,reviewer:Reviewer,follow
   </div>;
 
   if(draft===null) return <section className="desk">
-    <p className="label">{followUp?"Scope comparison":original===sample?"Sample request":"New brief"}</p>
+    <p className="label">{followUp?"Scope comparison":original===mixedSample?"Offline sample · synthetic Hinglish request":original===sample?"Sample request":"New brief"}</p>
     <h1>What did your client say?</h1>
     <p>Paste a message. You’ll check a masked copy before the local review.</p>
     <textarea {...privateField} ref={field} disabled={!interactive} aria-label="Client request"
@@ -92,6 +93,7 @@ export default function PrivacyPreview({sample,isSample,reviewer:Reviewer,follow
         <ShieldCheck size={18}/> Check privacy
       </button>
       {!original&&<button className="action" disabled={!interactive} onClick={()=>setOriginal(sample)}>Use sample</button>}
+      {!original&&!followUp&&<button className="action" disabled={!interactive} onClick={()=>setOriginal(mixedSample)}>Try Hinglish sample</button>}
     </div>
     <small className="local"><LockKeyhole size={15}/> This tab only. Reloading clears your request and masks.</small>
   </section>;

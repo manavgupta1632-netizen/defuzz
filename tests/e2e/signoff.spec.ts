@@ -1,8 +1,10 @@
 import {test,expect,type Page} from "@playwright/test";
 import {PGlite} from "@electric-sql/pglite";
 import {readFileSync,readdirSync} from "node:fs";
+import {localMeter,suggest} from "../../src/lib/brief/provider";
+import {demo} from "./support/demo";
 
-if(process.env.TEST_SIGNOFF==="1")test("Q19 owner and phone sign the identical saved scope, then fork",async({page,browser})=>{
+if(process.env.TEST_SIGNOFF==="1")for(const mixed of [false,true])test(mixed?"Q07 Q21 offline demo with a fake provider":"Q19 owner and phone sign the identical saved scope, then fork",async({page,browser})=>{
   test.setTimeout(135000);
   const db=new PGlite();
   const owner=crypto.randomUUID(),id=crypto.randomUUID();
@@ -18,21 +20,27 @@ if(process.env.TEST_SIGNOFF==="1")test("Q19 owner and phone sign the identical s
       await db.exec(readFileSync("supabase/migrations/"+file,"utf8"));
     }
     const scalar=async(sql:string,args:unknown[])=>(await db.query<{v:unknown}>("select "+sql+" as v",args)).rows[0].v;
-    await scalar("save_brief($1,0,$2,$3)",[id,owner,snapshot]);
+    if(!mixed)await scalar("save_brief($1,0,$2,$3)",[id,owner,snapshot]);
     // Route requests into real SQL without sending any test project to a hosted account.
     async function intercept(p:Page){
       await p.route("**/rest/v1/**",async route=>{
-        const req=route.request(),op=new URL(req.url()).pathname.split("/").at(-1);
+        const req=route.request(),url=new URL(req.url()),op=url.pathname.split("/").at(-1);
+        const revision=Number(url.searchParams.get("revision")?.slice(3));
         const body=req.postDataJSON()??{};
         try{
           let json:unknown;
           if(op==="read_signoff")json=await scalar("read_signoff($1)",[body.p_token]);
           else if(op==="decide_signoff")json=await scalar("decide_signoff($1,$2,$3)",[body.p_token,body.p_outcome,body.p_value]);
+          else if(op==="read_questions")json=await scalar("read_questions($1)",[body.p_token]);
+          else if(op==="submit_answers")json=await scalar("submit_answers($1,$2)",[body.p_token,body.p_answers]);
           else if(p!==page)return route.abort();
           else if(op==="signoff_link")json=await scalar("signoff_link($1,$2,$3,$4)",[body.p_id,body.p_rev,body.p_action,body.p_hash??null]);
           else if(op==="projects")json=(await db.query("select * from projects")).rows;
           else if(op==="brief_versions")json=(await db.query("select * from brief_versions order by revision desc")).rows;
-          else if(op==="question_link")json={active:false};
+          else if(op==="question_link")json=await scalar("question_link($1,$2,$3,$4,$5)",[body.p_id,body.p_rev,body.p_action,body.p_hash??null,body.p_ids??null]);
+          else if(op==="questions")json=(await db.query("select * from questions where revision=$1 order by priority",[revision])).rows;
+          else if(op==="client_answers")json=(await db.query("select a.*,json_build_object('masked_text',m.masked_text) messages from client_answers a left join messages m on m.id=a.message_id where a.revision=$1 and a.review_state='pending'",[revision])).rows;
+          else if(op==="review_answers")json=await scalar("review_answers($1,$2,$3,$4,$5)",[body.p_id,body.p_rev,body.p_link,body.p_choices,body.p_snapshot]);
           else if(op==="save_brief")json=await scalar("save_brief($1,$2,$3,$4)",[body.p_id,body.p_revision,body.p_owner,body.p_snapshot]);
           else json=[];
           await route.fulfill({json});
@@ -43,6 +51,13 @@ if(process.env.TEST_SIGNOFF==="1")test("Q19 owner and phone sign the identical s
     const session={access_token:"fixture",refresh_token:"fixture",expires_at:Math.floor(Date.now()/1000)+3600,user:{id:owner}};
     await page.addInitScript(data=>localStorage.setItem("sb-cp07-auth-token",JSON.stringify(data)),session);
     await page.route("**/auth/v1/**",route=>route.fulfill({json:session.user}));
+    if(mixed)return await demo(page,mobile,"",async text=>{
+      const result=await suggest(text,"offline",async({data})=>{
+        expect(data).toContain("[PHONE_1]");
+        return JSON.stringify({items:[{category:"deliverable",decision:"Pages",quote:"5 pages",text:"Five pages",status:"confirmed",reason:null}],questions:[]});
+      },localMeter(1));
+      expect(result.suggestions).toMatchObject([{quote:"5 pages",status:"unclear"}]);
+    });
     await page.goto("/app/saved/?kind=cloud&id="+id);
     await verifySignoff(page,mobile);
   }finally{await mobile.close();await db.close()}
