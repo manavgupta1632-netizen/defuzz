@@ -1,0 +1,98 @@
+import {test,expect,type Page} from "@playwright/test";
+import {PGlite} from "@electric-sql/pglite";
+import {readFileSync,readdirSync} from "node:fs";
+
+if(process.env.TEST_SIGNOFF==="1")test("Q19 owner and phone sign the identical saved scope, then fork",async({page,browser})=>{
+  test.setTimeout(135000);
+  const db=new PGlite();
+  const owner=crypto.randomUUID(),id=crypto.randomUUID();
+  const snapshot={title:"Orchard studio",text:"Owner only",items:[],draft:{changes:{},edits:{
+    brief:{base:"Original",value:"Five pages"} }},language:"en",expanded:false,pending:["Budget"],
+    outputs:{brief:"Original",checklist:"Deliver site",en:"Private draft",hi:"",enMore:"",hiMore:""}};
+  const mobile=await browser.newPage({viewport:{width:375,height:812}});
+  try{
+    await db.exec(`create role authenticated;create role anon;create schema auth;
+      create table auth.users(id uuid primary key); insert into auth.users values ('${owner}');
+      create function auth.uid() returns uuid language sql stable as $$select '${owner}'::uuid$$;`);
+    for(const file of readdirSync("supabase/migrations").filter(f=>f.endsWith(".sql")).sort()){
+      await db.exec(readFileSync("supabase/migrations/"+file,"utf8"));
+    }
+    const scalar=async(sql:string,args:unknown[])=>(await db.query<{v:unknown}>("select "+sql+" as v",args)).rows[0].v;
+    await scalar("save_brief($1,0,$2,$3)",[id,owner,snapshot]);
+    // Route requests into real SQL without sending any test project to a hosted account.
+    async function intercept(p:Page){
+      await p.route("**/rest/v1/**",async route=>{
+        const req=route.request(),op=new URL(req.url()).pathname.split("/").at(-1);
+        const body=req.postDataJSON()??{};
+        try{
+          let json:unknown;
+          if(op==="read_signoff")json=await scalar("read_signoff($1)",[body.p_token]);
+          else if(op==="decide_signoff")json=await scalar("decide_signoff($1,$2,$3)",[body.p_token,body.p_outcome,body.p_value]);
+          else if(p!==page)return route.abort();
+          else if(op==="signoff_link")json=await scalar("signoff_link($1,$2,$3,$4)",[body.p_id,body.p_rev,body.p_action,body.p_hash??null]);
+          else if(op==="projects")json=(await db.query("select * from projects")).rows;
+          else if(op==="brief_versions")json=(await db.query("select * from brief_versions order by revision desc")).rows;
+          else if(op==="question_link")json={active:false};
+          else if(op==="save_brief")json=await scalar("save_brief($1,$2,$3,$4)",[body.p_id,body.p_revision,body.p_owner,body.p_snapshot]);
+          else json=[];
+          await route.fulfill({json});
+        }catch{await route.fulfill({status:400,json:{message:"Unavailable"}})}
+      });
+    }
+    await intercept(page);await intercept(mobile);
+    const session={access_token:"fixture",refresh_token:"fixture",expires_at:Math.floor(Date.now()/1000)+3600,user:{id:owner}};
+    await page.addInitScript(data=>localStorage.setItem("sb-cp07-auth-token",JSON.stringify(data)),session);
+    await page.route("**/auth/v1/**",route=>route.fulfill({json:session.user}));
+    await page.goto("/app/saved/?kind=cloud&id="+id);
+    await page.getByText("Preview for approval · v1").click();
+    const issue=async()=>{
+      await page.getByText("Create approval link").click();
+      const link=await page.getByLabel("Private approval link").inputValue();
+      await mobile.goto(link);
+      await expect(mobile.getByText("Five pages")).toBeVisible();
+      expect(mobile.url().includes("#")).toBe(false);
+      await expect(mobile.locator("body")).not.toContainText("Owner only");
+      await expect(mobile.locator("body")).not.toContainText("Private draft");
+      await expect(mobile.locator(".openItems")).toContainText("Budget");
+      expect(await mobile.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+      return link;
+    };
+    const revoked=await issue();
+    await page.getByText("Revoke approval link").click();
+    await expect(page.getByText("Approval link revoked.")).toBeVisible();
+    await mobile.goto(revoked);
+    await expect(mobile.getByText("Link unavailable")).toBeVisible();
+    await mobile.goto("about:blank");
+    await issue();
+    await mobile.getByLabel("Request changes").check();
+    await mobile.locator("textarea").fill("Contact studio@example.invalid");
+    await mobile.getByText("Preview masked note").click();
+    await expect(mobile.locator("textarea")).toHaveValue("Contact [EMAIL_1]");
+    await mobile.getByRole("checkbox").check();
+    await mobile.getByText("Send change request").click();
+    await expect(mobile.getByText("Changes requested")).toBeVisible();
+    await expect(page.getByText("Contact [EMAIL_1]")).toBeVisible({timeout:22000});
+    await mobile.goto("about:blank");
+    const second=await issue();
+    await mobile.getByLabel("Approve version 1").check();
+    await mobile.getByLabel("Type your name").fill("Sample Client");
+    await expect(mobile.getByText("Confirm approval")).toBeDisabled();
+    await mobile.getByRole("checkbox").check();
+    await mobile.getByText("Confirm approval").click();
+    await expect(mobile.getByText("Version 1 approved")).toBeVisible();
+    await mobile.goto(second);
+    await expect(mobile.getByText("Link unavailable")).toBeVisible();
+    await expect(page.getByText(/Approved by Sample Client/)).toBeVisible({timeout:22000});
+    await expect(page.getByLabel("Project brief",{exact:true})).toHaveCount(0);
+    await page.getByText("Start a new draft").click();
+    await page.getByLabel("Project brief",{exact:true}).fill("Seven pages");
+    await page.getByText("Save v2",{exact:true}).click();
+    await page.getByText("Save to cloud").click();
+    await expect(page.getByText(/Saved v2/)).toBeVisible({timeout:10000});
+    await page.locator(".versions summary").click();
+    await page.getByText(/Version 1 · approved/).click();
+    await expect(page.locator(".sealSheet")).toContainText("Five pages");
+    await expect(page.locator(".sealSheet")).not.toContainText("Seven pages");
+    await expect(page.getByText("Start a new draft")).toHaveCount(0);
+  }finally{await mobile.close();await db.close()}
+});

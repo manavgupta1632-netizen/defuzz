@@ -23,7 +23,7 @@ export default function Saved(){
     <p>Check the browser or account you used to save it. It may also have been deleted.</p>
     <a className="action" href={base+"/app/"}>Back to My briefs</a></section>;
   if(!data || !selected) return <p role="status">Opening your brief…</p>;
-  const historical=data.revision!==revision || selected.state==="approved";
+  const historical=data.revision!==revision;
   return <div className="savedPage">
     <Review text={selected.snapshot.text} original={null} initial={{
       project:{id:data.id,kind:data.kind,owner:data.owner,revision:data.revision},

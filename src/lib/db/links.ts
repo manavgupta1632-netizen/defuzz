@@ -12,9 +12,13 @@ export async function questions(p:Project){
 function hex(bytes:Uint8Array){
   return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
 }
-export async function manage(p:Project,action:"status"|"issue"|"revoke",ids?:string[]){
+export async function secret(action:"status"|"issue"|"revoke"){
   const token=action==="issue"?hex(crypto.getRandomValues(new Uint8Array(32))):"";
   const hash=token?hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token)))):null;
+  return {token,hash};
+}
+export async function manage(p:Project,action:"status"|"issue"|"revoke",ids?:string[]){
+  const {token,hash}=await secret(action);
   const {data,error}=await connection().rpc("question_link",{
     p_id:p.id,p_rev:p.revision,p_action:action,p_hash:hash,p_ids:ids??null
   });

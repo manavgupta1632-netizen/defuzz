@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Copy, Download, Printer, Undo2 } from "lucide-react";
 import { sample } from "@/data/sample";
 import { review } from "@/lib/review";
@@ -12,6 +12,7 @@ import {address} from "@/lib/db/projects";
 import PrivacyPreview from "./PrivacyPreview";
 
 const QuestionLinks=dynamic(()=>import("./QuestionLinks"));
+const SignoffPanel=dynamic(()=>import("./SignoffPanel"));
 
 function CopyControl({name,value}:{name:string;value:string}){
   const [message,setMessage]=useState("");
@@ -40,6 +41,15 @@ export default function Editor({isSample=false}:{isSample?:boolean}){
 
 export function Review({text,back,original,initial}:{text:string;back?:()=>void;original:React.ReactNode;initial?:Loaded}){
   const [record,setRecord]=useState(initial);
+  const [fork,setFork]=useState(false);
+  const version=record?.versions.find(v=>v.revision===record.revision);
+  const locked=version?.state==="approved";
+  const updateState=useCallback((state:string)=>{
+    setRecord(old=>{
+      if(!old || old.versions.find(v=>v.revision===old.revision)?.state===state)return old;
+      return {...old,versions:old.versions.map(v=>v.revision===old.revision?{...v,state}:v)};
+    });
+  },[]);
   const items=useMemo(()=>initial?.snapshot.items??review(text).items,[initial,text]);
   const [language,setLanguage]=useState<"en"|"hi">(initial?.snapshot.language??"en");
   const [history,setHistory]=useState<Draft[]>([initial?.snapshot.draft??empty]);
@@ -102,17 +112,28 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
             Version {v.revision} · {v.state} · {new Date(v.created).toLocaleString()}
           </a>)}
         </details>
-        {record.historical && <p>Viewing a snapshot. Saving your edits creates a separate brief.</p>}
-        {!record.historical && record.project.kind==="cloud" &&
+        {record.project.kind==="cloud" &&
+          <SignoffPanel key={record.project.id+":"+record.revision} record={record} dirty={!!dirty} onState={updateState}/>}
+        {record.historical && !locked && <p>Viewing a snapshot. Saving your edits creates a separate brief.</p>}
+        {locked && <div className="mail">
+          <strong>Approved version {record.revision} is locked.</strong>
+          {!record.historical && !fork && <>
+            {dirty&&<p>Your unsaved edits are still available in the draft.</p>}
+            <button className="button" onClick={()=>setFork(true)}>Start a new draft</button>
+          </>}
+          {fork && <p>Editing a new draft. Saving creates version {record.revision+1}.</p>}
+        </div>}
+        {!record.historical && !locked && version?.state!=="awaiting_signoff" && record.project.kind==="cloud" &&
           <QuestionLinks key={record.project.id+":"+record.revision} snapshot={record.snapshot}
             project={record.project} title={record.snapshot.title}/>}
       </>}
+      {(!locked||fork)&&<>
       <nav className="toolbar" aria-label="Draft actions">
         <button className="action" disabled={history.length===1} onClick={()=>setHistory(list=>list.slice(0,-1))}><Undo2 size={16}/>Undo</button>
         <button className="action" onClick={download}><Download size={16}/>Markdown</button>
         <button className="action" onClick={()=>window.print()}><Printer size={16}/>Print / PDF</button>
         {dirty && <span role="status" className="notice">Unsaved changes</span>}
-        <SaveBrief initial={record} onSaved={setRecord} content={{text,items,draft,language,expanded,outputs:generated.outputs,pending:generated.pending,responses:initial?.snapshot.responses}}/>
+        <SaveBrief initial={record} onSaved={next=>{setFork(false);setRecord(next)}} content={{text,items,draft,language,expanded,outputs:generated.outputs,pending:generated.pending,responses:initial?.snapshot.responses}}/>
       </nav>
       <div className="spread binding">
         <section className="desk">
@@ -153,6 +174,7 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
           <CopyControl key={"q"+sections[2].text} name="questions" value={sections[2].text==="No open questions"?"":sections[2].text}/>
         </section>
       </div>
+      </>}
     </div>
     <article className="printDraft">
       <h1>Defuzz</h1>

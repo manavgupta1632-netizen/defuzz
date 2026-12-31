@@ -71,6 +71,7 @@ export default function Decision(){
       {choice && <>
         {approving?<label>Type your name<input type="text" maxLength={80} autoComplete="off" value={value} onChange={e=>{edit(e.target.value);agree(false)}}/></label>:
           <label>{preview?"Review masked note":"What should change?"}<textarea maxLength={1000} value={value} onChange={e=>{edit(e.target.value);check(false);agree(false)}}/></label>}
+        {!approving&&text.length>1000&&<p role="alert">Shorten the masked note to 1,000 characters.</p>}
         {!approving&&!preview?<button className="button" disabled={!text} onClick={()=>{edit(mask(text).text);check(true)}}>Preview masked note</button>:<>
           <label><input type="checkbox" checked={consent} onChange={e=>agree(e.target.checked)}/>
             {approving?"I approve this exact version and agree to store my name as typed":"I checked the note for private details and agree to share it"} with the owner until project deletion.
