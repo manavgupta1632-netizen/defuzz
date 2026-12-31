@@ -70,9 +70,9 @@ C + A + B · 8% · F9
 
 **Exit gate** — Pass Q11 and Q18 on a second device. Verify vague answers, delayed delivery and duplicate submission. No private notes or unrelated questions appear.
 
-- [ ] **CP06.1** `feat: issue scoped question links` — Implement token lifecycle, frozen question set, copy once, revoke and safe error page.
-- [ ] **CP06.2** `feat: collect mobile answers` — Show minimal public view, typed answer or Not sure, preview masking and single submission with clear receipt.
-- [ ] **CP06.3** `feat: review answers on dashboard` — Poll every 10 seconds while active, pause on hidden tabs, show pending answers, verify quotes and compare old and new values, approve once, reject or ask again without overwriting manual edits (Q27).
+- [x] **CP06.1** `feat: issue scoped question links` — Implement token lifecycle, frozen question set, copy once, revoke and safe error page.
+- [x] **CP06.2** `feat: collect mobile answers` — Show minimal public view, typed answer or Not sure, preview masking and single submission with clear receipt.
+- [x] **CP06.3** `feat: review answers on dashboard` — Poll every 10 seconds while active, pause on hidden tabs, show pending answers, verify quotes and compare old and new values, approve once, reject or ask again without overwriting manual edits (Q27).
 
 ## CP07 Lock client-approved versions
 

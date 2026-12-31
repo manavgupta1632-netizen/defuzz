@@ -86,3 +86,9 @@ Use a dedicated project or synthetic data only. Each command creates two anonymo
 - Q17 — set TEST_HOSTED=1 and SHELF_TEST_URL to the deployed /app/new/ URL and run `npm run test:e2e -- tests/e2e/shelf.spec.ts -g "hosted guest"`. The test intercepts the outbound Google page before consent.
 - Manual Q17 — in a fresh browser profile save a synthetic cloud brief, note its saved URL, and choose Link Google account from My briefs. Complete consent using an unlinked Google identity. Confirm the same URL and version reopen after sign out and Google sign-in. Verify the exact /app/ redirect is allowed in the Supabase dashboard if the callback lands elsewhere.
 - Redirect regression — request the deployed /app/ return URL through Supabase Google authorization without following the redirect. Check that the new flow records the exact production destination. A 302 alone also occurs on localhost fallback. Verify a fresh browser session separately, since a token refresh can leave a broken callback undetected.
+
+### CP06 hosted verification
+
+Set TEST_HOSTED=1 and ANSWER_URL=https://defuzz-blue.vercel.app, then run `npm run test:e2e -- tests/e2e/answers.spec.ts`. This uses an isolated guest and a second browser context at 390px. The test removes its own project. Never paste actual client links or tokens in issues or logs.
+
+Physical device gate — use a synthetic cloud project. Open History & questions and select two questions, leaving at least one out. Copy the link privately to a phone. Check the title, two questions and absence of unrelated information. Submit “soon” and Not sure. Confirm a duplicate submission fails. Resume the owner tab and confirm the replies appear within a poll interval plus network latency. Ask again and check the new link. Revoke it and verify it is unavailable. Repeat with a concrete answer, compare the previous value and approve once. Verify history, saved evidence and unchanged manual edits. Delete the test project.
