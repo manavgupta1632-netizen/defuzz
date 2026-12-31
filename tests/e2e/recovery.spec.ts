@@ -1,5 +1,22 @@
 import {expect,test} from "@playwright/test";
 
+test("Q22 signed-out sample under sustained network throttling",async({page})=>{
+  test.setTimeout(90000);
+  await page.setViewportSize({width:390,height:844});
+  const session=await page.context().newCDPSession(page);
+  await session.send("Network.enable");
+  await session.send("Network.setCacheDisabled",{cacheDisabled:true});
+  await session.send("Network.emulateNetworkConditions",{
+    offline:false,latency:350,downloadThroughput:128000,uploadThroughput:64000
+  });
+  await page.goto((process.env.ANSWER_URL||"")+"/app/sample/",{timeout:60000});
+  await expect(page.getByLabel("Client request")).toHaveValue(/bakery/,{timeout:15000});
+  await page.getByText("Check privacy").click();
+  await page.getByText("Review request").click();
+  await expect(page.getByLabel("Checklist",{exact:true})).toHaveValue(/contact form/);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test("Q22 narrow layout with keyboard and reduced motion",async({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.emulateMedia({reducedMotion:"reduce"});

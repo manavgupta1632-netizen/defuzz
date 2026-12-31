@@ -35,7 +35,7 @@ Pass means the stated regression passed within the tested scope. Partial means a
 | Q19 | Deferred | Client sign-off requires CP07. Accepting replies is an owner action. |
 | Q20 | Deferred | Change batches and reapproval require CP07–08. |
 | Q21 | Deferred | No readiness score in the release. |
-| Q22 | Partial | Keyboard, focus restoration, reduced motion and 320px layout passed. Physical phone workflow confirmed. Actual 200% browser zoom and sustained network throttling remain unverified. |
+| Q22 | Partial | Keyboard, focus restoration, reduced motion and 320px layout passed. Physical phone workflow confirmed. The signed-out sample passed on Vercel at 390px with the cache disabled, 350 ms latency and 128 KB/s download. Actual 200% browser zoom remains unverified. |
 | Q23 | Partial | Signed-out guest flow, hosted answers and interrupted requests exercised. Bundle marker scan described below. No live model or independent rehearsal. |
 | Q24 | Deferred | Optional graph excluded. |
 | Q25 | Pass | New review and canceled save kept synthetic input out of project storage. |
