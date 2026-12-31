@@ -1,4 +1,5 @@
 import {summarize, type Gap, type Point} from "../review";
+import {englishPhrase} from "./hinglish";
 import {readiness,type Group} from "./readiness";
 import {decisions,type Decision} from "./extract";
 
@@ -7,11 +8,6 @@ export type Changes=Record<string,Correction>;
 export type Field="brief"|"checklist"|"en"|"hi"|"enMore"|"hiMore";
 export type Draft={changes:Changes; edits:Partial<Record<Field,{base:string;value:string}>>;excluded?:Group[]};
 export const empty:Draft={changes:{},edits:{}};
-
-function briefText(quote:string){
-  if (/ nahi chahiye$/i.test(quote)) return "Exclude "+quote.replace(/ nahi chahiye$/i,"");
-  return quote.replace(/\s+(?:bhi ho|chahiye)$/i,"");
-}
 
 export function generate(points:Point[],changes:Changes,excluded:Group[]=[]){
   // Only derived copies are edited. Input offsets and quotations stay immutable.
@@ -44,7 +40,7 @@ export function generate(points:Point[],changes:Changes,excluded:Group[]=[]){
   for(const point of current){
     if(point.unclear) continue;
     const edited=changes[point.start];
-    include(point.category,edited?point.quote:briefText(point.quote),edited?.replyId?" (Client reply)":edited?" (Edited by you)":"",point.quote);
+    include(point.category,edited?point.quote:englishPhrase(point.quote),edited?.replyId?" (Client reply)":edited?" (Edited by you)":"",point.quote);
   }
   for(const item of added) include(item.category,item.value,changes["gap:"+item.category]?.replyId?" (Client reply)":" (Added by you)");
   const brief=[...new Set(facts),...en.pending.map(k=>k+" — To be confirmed")].join("\n");

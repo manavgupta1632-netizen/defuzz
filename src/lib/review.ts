@@ -1,3 +1,4 @@
+import {englishPhrase} from "./brief/hinglish";
 import {extract, type Candidate, type Decision} from "./brief/extract";
 
 export type Gap=Decision|"Payment method"|"Page names"|"Copy owner"|"Complexity";
@@ -27,7 +28,7 @@ const core:Decision[]=["Deliverable","Goal","Audience","Pages","Features","Conte
 function key(item:Candidate){
   const quote=item.quote.toLowerCase().replace(/\s+/g," ");
   if(item.category==="Pages"){
-    const number=quote.split(/[ -]/)[0];
+    const number=englishPhrase(quote).split(/[ -]/)[0];
     const word=["zero","one","two","three","four","five","six","seven","eight","nine","ten"].indexOf(number);
     return number==="single"?"1":word>=0?String(word):number;
   }
@@ -44,7 +45,7 @@ function classify(found:Candidate[]){
   }
   for(const asset of ["photos","images","text","copy","content","logo","assets","hosting","domain","maintenance"]){
     const claims=found.filter(i=>(i.category==="Content" || i.category==="Hosting") && i.quote.toLowerCase().includes(asset));
-    const owners=new Set(claims.map(i=>i.quote.toLowerCase().match(/^\w+/)?.[0]));
+    const owners=new Set(claims.map(i=>englishPhrase(i.quote).toLowerCase().match(/^\w+/)?.[0]));
     if(owners.size>1) for(const item of claims) item.reason="Conflicting owners. Confirm who is responsible.";
   }
   const excluded=new Set(found.filter(i=>i.category==="Constraint").map(i=>i.subject));

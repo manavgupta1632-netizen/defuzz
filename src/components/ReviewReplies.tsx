@@ -36,7 +36,7 @@ export default function ReviewReplies({project:p,snapshot:s,list,again}:Props){
     const q=list.find(q=>q.id===r.question_id);
     if(!q)return [];
     const answer=r.messages?.masked_text??"";
-    const vague=r.not_sure||!answer.trim()||/^(soon|maybe|not sure|asap|tbd|unsure|later|idk|pata nahi|jaldi)\b/i.test(answer.trim())||mask(answer).text!==answer;
+    const vague=r.not_sure||!answer.trim()||/^(soon|maybe|not sure|asap|tbd|unsure|later|idk|pata nahi|jaldi|shayad|shaayad|shayd|kal tak|baad mein)\b/i.test(answer.trim())||mask(answer).text!==answer;
     const matches=s.items.filter(i=>i.category===q.decision);
     const key=matches.length===1?String(matches[0].start):"gap:"+q.decision;
     const old=s.draft.changes[key]?.value||matches.map(i=>s.draft.changes[i.start]?.value||i.quote).join(" · ")||"Unresolved";
