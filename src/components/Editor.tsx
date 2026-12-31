@@ -119,7 +119,7 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
           {record.snapshot.comparison.rows.map((r,i)=><p key={i}><strong>{r.kind} · {r.decision}</strong> “{r.quote}” {r.old.join(", ")}</p>)}
         </details>}
         {record.project.kind==="cloud" &&
-          <SignoffPanel key={record.project.id+":"+record.revision} record={record} dirty={!!dirty} onState={updateState}/>}
+          <SignoffPanel key={"approval:"+record.project.id+":"+record.revision} record={record} dirty={!!dirty} onState={updateState}/>}
         {record.historical && !locked && <p>Viewing a snapshot. Saving your edits creates a separate brief.</p>}
         {locked && <div className="mail">
           <strong>Approved version {record.revision} is locked.</strong>
@@ -131,7 +131,7 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
           {fork && <p>Editing a new draft. Saving creates version {record.revision+1}.</p>}
         </div>}
         {!record.historical && !locked && version?.state!=="awaiting_signoff" && record.project.kind==="cloud" &&
-          <QuestionLinks key={record.project.id+":"+record.revision} snapshot={record.snapshot}
+          <QuestionLinks key={"questions:"+record.project.id+":"+record.revision} snapshot={record.snapshot}
             project={record.project} title={record.snapshot.title}/>}
       </>}
       {(!locked||fork)&&<>

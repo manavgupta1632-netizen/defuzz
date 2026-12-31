@@ -141,7 +141,7 @@ async function verifyScope(page:Page,mobile:Page){
   const requests:string[]=[];
   page.on("request",r=>{if(r.url().includes("/rest/v1/"))requests.push(r.postData()??"")});
   await page.getByText("Compare a follow-up").click();
-  await page.getByLabel("Client request").fill("Eight instead of five, add booking, maybe a blog, private@example.invalid");
+  await page.getByLabel("Client request").fill("Eight instead of five, add booking, add login, maybe a blog, private@example.invalid");
   await page.getByText("Check privacy").click();
   await page.getByText("Review request").click();
   await page.getByText("Reject all").click();
@@ -149,7 +149,8 @@ async function verifyScope(page:Page,mobile:Page){
   await expect(page.getByText(/Create draft/)).toHaveCount(0);
   const accept=page.getByRole("button",{name:"Accept",exact:true});
   await accept.first().click();
-  await accept.last().click();
+  await accept.nth(1).click();
+  await page.getByRole("button",{name:"Reject",exact:true}).last().click();
   const saved=page.waitForRequest(r=>r.url().endsWith("/rpc/save_brief"));
   await page.getByText("Create draft · 2 accepted").click();
   const req=await saved;
@@ -158,17 +159,20 @@ async function verifyScope(page:Page,mobile:Page){
   expect(req.postData()).toContain("[EMAIL_1]");
   // Replay the exact write, including its original expected revision.
   if(process.env.LIVE_SIGNOFF_URL){
-    const retry=await page.request.post(req.url(),{headers:await req.allHeaders(),data:req.postData()!});
+    const {apikey,authorization}=await req.allHeaders();
+    const retry=await page.request.post(req.url(),{headers:{apikey,authorization},data:req.postDataJSON(),maxRedirects:0});
     expect((await retry.json()).code).toBe("40001");
   }
   await page.getByText("Scope decisions · from v1").click();
   await expect(page.getByText(/Changed · Accepted/)).toBeVisible();
+  await expect(page.getByText(/Added · Rejected/)).toBeVisible();
   await page.getByText("Preview for approval · v2").click();
   await page.getByText("Create approval link").click();
   await mobile.goto(await page.getByLabel("Private approval link").inputValue());
   await expect(mobile.locator(".sealSheet")).toContainText("8 pages",{timeout:15000});
   await expect(mobile.locator(".sealSheet")).toContainText("booking");
   await expect(mobile.locator("body")).not.toContainText("maybe a blog");
+  await expect(mobile.locator("body")).not.toContainText("login");
   await mobile.getByLabel("Approve version 2").check();
   await mobile.getByLabel("Type your name").fill("Sample Client");
   await mobile.getByRole("checkbox").check();

@@ -33,6 +33,6 @@ it("Q20 applies only chosen edits in one copy",()=>{
   expect(base.brief).toContain("Five pages");
   expect(()=>revise(base,mixed,rows,[3])).toThrow();
 });
-it.each(["Do not remove payments","Remove payments?","5 or 8 pages","Maybe add booking","Remove blog","Don't add booking","Change payments to cash"])("keeps uncertain instructions open: %s",text=>{
+it.each(["Remove payments badge","5 to 8 pages","Do not remove payments","Remove payments?","5 or 8 pages","Maybe add booking","Remove blog","Don't add booking","Change payments to cash"])("keeps uncertain instructions open: %s",text=>{
   expect(compare(base,text).every(r=>r.kind==="Unclear")).toBe(true);
 });

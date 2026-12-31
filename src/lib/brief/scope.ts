@@ -7,7 +7,7 @@ const words="zero one two three four five six seven eight nine ten eleven twelve
 const count="(\\d{1,3}|"+words.join("|")+")";
 const pages=new RegExp("\\b"+count+"[ -]+pages?\\b","i");
 const instead=new RegExp("\\b"+count+"(?: pages?)? instead of "+count+"(?: pages?)?\\b","i");
-const number=(s:string)=>Number(s)||words.indexOf(s.toLowerCase());
+const number=(s:string)=>/^\d+$/.test(s)?Number(s):words.indexOf(s.toLowerCase());
 const patterns:Record<string,RegExp>={
   Pages:pages,Payments:/\b(?:(?:online|card) )?payments?(?: gateway)?\b/i,
   Booking:/\b(?:online )?(?:bookings?|reservations?|appointment scheduling)(?: system)?\b/i,
@@ -18,7 +18,7 @@ const fields=["brief","checklist"] as const;
 export function lines(sheet:Sheet){
   return fields.flatMap(field=>sheet[field].split("\n").map((text,i)=>({id:field+":"+i,text})));
 }
-const tentative=/\?|\b(?:maybe|might|perhaps|possibly|could|or|unsure|if|not|never|don't|don’t|without|no|optional|around|about|roughly)\b/i;
+const tentative=/\?|\b(?:maybe|might|perhaps|possibly|could|or|unsure|if|not|never|don't|don’t|without|no|optional|around|about|roughly|consider|avoid|unless|skip|cancel|instead of adding)\b/i;
 const removal=/\b(?:remove|drop|delete|exclude|cut)\b/i;
 export function compare(sheet:Sheet,text:string):Row[]{
   if(problem(text)||mask(text).text!==text)throw new Error("Check privacy first.");
@@ -43,6 +43,7 @@ export function compare(sheet:Sheet,text:string):Row[]{
       const drop=removal.test(quote);
       if(parts.length>1&&removal.test(parts[0])&&!drop&&!/\badd\b/i.test(quote))continue;
       if(drop){
+        if(quote.replace(pattern,"").replace(removal,"").replace(/\b(?:please|the|our|all)\b/gi,"").trim())continue;
         if(!hits.length||subject==="Pages"||hits.some(h=>h.text.replace(pattern,"").replace(/^(?:\[ \]|Features? —|Deliverable —)\s*/i,"").replace(/\b(?:include|add|support|with)\b/gi,"").match(/[\p{L}\d]/u)))continue;
         row.kind="Removed";row.reason="Explicit removal of an approved line.";continue;
       }
@@ -50,7 +51,9 @@ export function compare(sheet:Sheet,text:string):Row[]{
         const n=number((pair??quote.match(pages))![1]);
         const prior=new Set(hits.map(h=>number(h.text.match(pages)![1])));
         if(n<1||prior.size>1||pair&&!prior.has(number(pair[2]))||
-          !pair&&/\d\s*[-–]|\b(?:more|extra|additional|another|plus|add|to)\b/i.test(quote))continue;
+          hits.some(h=>pages.test(h.text.replace(pages,"")))||
+          !pair&&(/\d\s*[-–]|\b(?:more|extra|additional|another|plus|add)\b/i.test(quote)||
+            new RegExp("\\b"+count+"\\s+to\\b","i").test(quote)||pages.test(quote.replace(pages,""))))continue;
         row.value=n+" pages";
         row.kind=!hits.length?"Added":prior.has(n)?"Covered":"Changed";
         row.reason="Compared the stated page totals.";
