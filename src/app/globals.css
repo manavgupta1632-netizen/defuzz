@@ -183,3 +183,21 @@ textarea{display:block;border:1px solid #b9a482;resize:vertical;width:100%;min-h
 .workspace .desk .gap{padding:6px}
 .gap .adjust{display:inline-flex;margin-left:12px}
 @media(max-width:420px){.gap .adjust{display:flex;margin-left:0}.spread .desk{padding-inline:6%}}
+
+.savedPage{width:100%;min-width:0}
+.saveDialog{margin:auto;padding:clamp(20px,4vw,38px);max-width:min(92vw,510px);max-height:90svh;background:#fff9ea;color:var(--ink);border:1px solid var(--rule);border-radius:10px;box-shadow:0 20px 80px #28130260}
+.saveDialog::backdrop{background:#25150577}
+.saveDialog p,.saveDialog label{display:block;margin:12px 0;font-size:14px}
+.saveDialog input:not([type=checkbox]),.saveDialog select{display:block;width:100%;background:#fffaf1;padding:10px;border:1px solid #ab905d;border-radius:4px}
+.saveDialog h2{font-size:36px}
+.saveButton,.version{color:var(--rust)}
+.version{font-size:13px;text-decoration:underline}
+.versions{margin-bottom:12px;overflow-wrap:anywhere}
+.versions summary{cursor:pointer;font-weight:600;padding:10px}
+.bookRow{display:flex;gap:20px;align-items:center;border-top:1px solid var(--rule);padding:18px 5px}
+.bookRow a{flex:1;min-width:0;overflow-wrap:anywhere}
+.bookRow strong{display:block;font:500 28px var(--serif)}
+.bookRow a:hover,.versions a:hover{color:var(--rust)}
+.bookRow button{width:44px;justify-content:center}
+@media print{.versions,.savedPage>p{display:none}}
+@media(max-width:540px){.workspace .toolbar{position:static}}

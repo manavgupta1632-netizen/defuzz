@@ -6,6 +6,7 @@ import { sample } from "@/data/sample";
 import { review } from "@/lib/review";
 import { documentSections, empty, generate, markdown, type Correction, type Draft, type Field } from "@/lib/brief/workspace";
 import Evidence,{PointEditor} from "./Evidence";
+import SaveBrief,{type Loaded} from "./SaveBrief";
 import PrivacyPreview from "./PrivacyPreview";
 
 function CopyControl({name,value}:{name:string;value:string}){
@@ -33,13 +34,13 @@ export default function Editor({isSample=false}:{isSample?:boolean}){
   return <PrivacyPreview sample={sample} isSample={isSample} reviewer={Review}/>;
 }
 
-function Review({text,back,original}:{text:string;back:()=>void;original:React.ReactNode}){
-  const result=useMemo(()=>review(text),[text]);
-  const [language,setLanguage]=useState<"en"|"hi">("en");
-  const [history,setHistory]=useState<Draft[]>([empty]);
+export function Review({text,back,original,initial}:{text:string;back?:()=>void;original:React.ReactNode;initial?:Loaded}){
+  const items=useMemo(()=>initial?.snapshot.items??review(text).items,[initial,text]);
+  const [language,setLanguage]=useState<"en"|"hi">(initial?.snapshot.language??"en");
+  const [history,setHistory]=useState<Draft[]>([initial?.snapshot.draft??empty]);
   const draft=history.at(-1)!;
-  const generated=useMemo(()=>generate(result.items,draft.changes),[result,draft.changes]);
-  const [expanded,expand]=useState(false);
+  const generated=useMemo(()=>generate(items,draft.changes),[items,draft.changes]);
+  const [expanded,expand]=useState(initial?.snapshot.expanded??false);
   const more=language==="en"?"enMore":"hiMore";
   const hasMore=!!generated.outputs[more] || !!draft.edits[more];
   const sections=documentSections(draft,generated.outputs,language,expanded);
@@ -83,10 +84,11 @@ function Review({text,back,original}:{text:string;back:()=>void;original:React.R
         <button className="action" disabled={history.length===1} onClick={()=>setHistory(list=>list.slice(0,-1))}><Undo2 size={16}/>Undo</button>
         <button className="action" onClick={download}><Download size={16}/>Markdown</button>
         <button className="action" onClick={()=>window.print()}><Printer size={16}/>Print / PDF</button>
+        <SaveBrief initial={initial} content={{text,items,draft,language,expanded}}/>
       </nav>
       <div className="spread binding">
         <section className="desk">
-          <Evidence text={text} items={result.items} original={original} changes={draft.changes} change={correct}/>
+          <Evidence text={text} items={items} original={original} changes={draft.changes} change={correct}/>
           <h2>Open decisions</h2>
           {generated.missing.length===0 && <p>No missing fields detected.</p>}
           {generated.missing.map(name=><div className="gap" key={name}>
@@ -98,12 +100,12 @@ function Review({text,back,original}:{text:string;back:()=>void;original:React.R
             <PointEditor name={category} initial={value} save={edit=>correct("gap:"+category,edit)}/>
           </div>)}
           <a className="mobileJump" href="#draft">Return to draft ↑</a>
-          <button className="action" onClick={()=>{if(window.confirm("Return to the privacy preview? Output edits will be discarded."))back()}}>Edit preview</button>
+          {back && <button className="action" onClick={()=>{if(window.confirm("Return to the privacy preview? Output edits will be discarded."))back()}}>Edit preview</button>}
         </section>
         <section className="desk" id="draft">
           <p className="label">Editable draft</p>
           <a className="mobileJump" href="#source">View source and review points ↓</a>
-          <p>Changes stay in this tab. Check your edits for private details before copying or exporting.</p>
+          <p>Save explicitly to keep your changes. Check your edits for private details before copying or exporting.</p>
           <div className="indexLinks"><a href="#section-brief">Brief</a><a href="#section-checklist">Checklist</a><a href="#questions">Questions</a></div>
           {output("brief","Project brief")}
           <CopyControl key={"b"+sections[0].text} name="project brief" value={sections[0].text}/>
