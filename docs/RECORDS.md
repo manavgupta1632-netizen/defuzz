@@ -39,3 +39,5 @@ Keep a private record of deadline, submitted revision, submitter, time and recei
 - Before release record actual model versions, coding tools, templates, services, packages, font licenses, team contributions and usage of generated material. Keep credentials and personal details private.
 
 - CP01 uses Next.js static export, locally bundled Inter and EB Garamond, Lucide and a deterministic English rule subset. Codex assisted with application code, tests and CI. Local synthetic sample replaces any model stub. Native navigation avoids intermittent blank static transitions. No server, persistent storage or third-party inference yet.
+
+- CP02 — local privacy preview shipped in Round 2. Do not promise it again as a future improvement. Proposed alternative is bilingual clarification with preserved source quotes, subject to actual Round 2 scope. Codex assisted with masking rules, UI and tests. Automatic matching is heuristic. Only the approved copy goes into local extraction. The mapping remains in component memory. Repeat privacy checks before enabling remote processing or saving.

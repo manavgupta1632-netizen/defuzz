@@ -30,9 +30,9 @@ B + A · 8% · F1 F12
 
 **Exit gate** — Pass Q08 and Q10. Inspect network, persistence and logs with synthetic sentinels. Preview edits must match transmitted text exactly.
 
-- [ ] **CP02.1** `test: specify masking cases` — Cover all identifier classes, repeated and overlapping strings, spaced numbers, Unicode, false positives and original offsets.
-- [ ] **CP02.2** `feat: implement local masking` — Build deterministic placeholders, manual selection and local offset map. Keep mapping in browser memory. Explain loss on reload.
-- [ ] **CP02.3** `feat: add editable privacy preview` — Add paste limit, warnings, review and explicit submit. Reuse for later answers, change messages and notes. No automatic analytics capture.
+- [x] **CP02.1** `test: specify masking cases` — Cover all identifier classes, repeated and overlapping strings, spaced numbers, Unicode, false positives and original offsets.
+- [x] **CP02.2** `feat: implement local masking` — Build deterministic placeholders, manual selection and local offset map. Keep mapping in browser memory. Explain loss on reload.
+- [x] **CP02.3** `feat: add editable privacy preview` — Add paste limit, warnings, review and explicit submit. Reuse for later answers, change messages and notes. No automatic analytics capture.
 
 ## CP03 Extract and verify requirements
 
