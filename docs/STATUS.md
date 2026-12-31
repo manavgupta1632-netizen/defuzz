@@ -1,6 +1,6 @@
 # Handoff
 
-**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP10 Round 2 validation and CP11 evidence preparation, in parallel with CP00.2–3 evidence and proposal reconciliation. Lead to verify official group filing instructions before submission. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
+**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP10.2 independent sessions and CP10.3 contribution verification, in parallel with CP00.2–3 evidence and proposal reconciliation. Lead to verify official group filing instructions before submission. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
 
 [Commit checklist](PLAN.md) · [Tests](QA.md) · [Decisions](RECORDS.md)
 
@@ -16,7 +16,7 @@
 | CP07 | Lock client-approved versions | Pending | — | — |
 | CP08 | Compare new work to approved scope | Pending | — | — |
 | CP09 | Measure readiness and support Hinglish | Pending | — | — |
-| CP10 | Harden and validate the build | Pending | — | — |
+| CP10 | Harden and validate the build | In progress | [Results](ROUND2-VALIDATION.md) · [CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52996576121) | Independent testing pending |
 | CP11 | Rehearse and submit | Pending | — | — |
 | CP12 | Optional project graph | Optional | — | — |
 
@@ -45,3 +45,4 @@ Use Ready → In progress → Review → Passed, or Blocked / Deferred with reas
 - CP05 — production return, fresh Google sign-in, successful shelf read and continued ownership of the original guest project verified. The owner confirmed reopening the saved brief in a private window. Separate browser tests verify version reload and stale saves.
 - CP06.1–3 — 66 unit tests, 17 browser regressions, lint, typecheck, build and [GitHub CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52994258850) passed. Isolated 390px client and owner flow passed locally and on Vercel. Approved seven pages over five while preserving the edited checklist. Production /c/ returns private no-store, no-referrer and noindex. Physical test recorded below.
 - CP06 — the user confirmed submitting from a separate physical phone and receiving the replies on a laptop. The hosted project advanced after review. A separate hosted regression confirmed the masked synthetic email in preview and on arrival, with no raw marker in observed client requests.
+- CP10.1 — 09c5f23 deployed. Lint, typecheck, unit suite, 18 browser tests, isolated hosted answer flow and retry checks passed. First combined Vercel run had a question-field timeout. Isolated rerun passed without code changes. No independent usability feedback yet. Use [session guide](USABILITY.md) for 3–5 testers. Keep CP10 open.
