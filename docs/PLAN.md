@@ -76,13 +76,15 @@ C + A + B · 8% · F9
 
 ## CP07 Lock client-approved versions
 
+Implementation started early by request on an isolated branch. The checkboxes track code completion. Hosted verification remains open.
+
 C + A · 6% · F10
 
 **Exit gate** — Pass Q19 including concurrent decisions. The approved snapshot must remain identical after every later edit.
 
-- [ ] **CP07.1** `feat: preview exact sign-off snapshot` — Create a separate link, display version, outstanding decisions, approval disclaimer and typed name or change note.
-- [ ] **CP07.2** `feat: transact approval decisions` — Check link type, revision and state atomically. Consume once, record decision, invalidate siblings and return changes to draft.
-- [ ] **CP07.3** `feat: show approval history` — Display timestamp, approved snapshot, remaining gaps and change requests. Create a new draft for future edits.
+- [x] **CP07.1** `feat: preview exact sign-off snapshot` — Create a separate link, display version, outstanding decisions, approval disclaimer and typed name or change note.
+- [x] **CP07.2** `feat: transact approval decisions` — Check link type, revision and state atomically. Consume once, record decision, invalidate siblings and return changes to draft.
+- [x] **CP07.3** `feat: show approval history` — Display timestamp, approved snapshot, remaining gaps and change requests. Create a new draft for future edits.
 
 ## CP08 Compare new work to approved scope
 
