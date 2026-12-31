@@ -40,9 +40,9 @@ B + D · 12% · F2 F3 F4 F5
 
 **Exit gate** — Pass Q01–Q07 and Q09. Review every false confirmation. A provider error must preserve input and never silently substitute a sample.
 
-- [ ] **CP03.1** `test: freeze gold examples` — Label expected points, statuses, evidence and omissions before running the model. Include adversarial cases.
-- [ ] **CP03.2** `feat: add structured extraction` — Implement deterministic extraction first, independent of network or keys. For optional model assistance add provider adapter, constrained prompt, schema, single invalid-output retry, timeout and user/global limits. Stub transport in tests.
-- [ ] **CP03.3** `feat: verify evidence and classify gaps` — Resolve offsets, handle ambiguity, negation, conflicts and vague terms. Derive missing decisions and ranked questions in code.
+- [x] **CP03.1** `test: freeze gold examples` — Label expected points, statuses, evidence and omissions before running the model. Include adversarial cases.
+- [x] **CP03.2** `feat: add structured extraction` — Implement deterministic extraction first, independent of network or keys. For optional model assistance add provider adapter, constrained prompt, schema, single invalid-output retry, timeout and user/global limits. Stub transport in tests.
+- [x] **CP03.3** `feat: verify evidence and classify gaps` — Resolve offsets, handle ambiguity, negation, conflicts and vague terms. Derive missing decisions and ranked questions in code.
 
 ## CP04 Finish the standalone review flow
 

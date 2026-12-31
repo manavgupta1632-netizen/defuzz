@@ -50,3 +50,21 @@ Use synthetic identifiers only. Run npm test and npm run test:e2e against a fres
 These observations cover the current guest editor. They cannot establish that every identifier in arbitrary text will be caught. Manual masks apply to exact case-sensitive matches. Offsets apply to each masking pass, with the edited copy as its own source. Detected number categories are heuristic and long numeric references may be overmasked.
 
 Repeat Q08 with actual payloads, backend logs, stored records and deletion when persistence or provider calls arrive. Repeat for answers, change messages and notes in CP06–08. Test Q10 provider timeouts, quota, retry and duplicate writes when those operations exist. These paths are unavailable in the static guest app.
+
+## CP03 extraction evaluation · 31 December 2026
+
+Frozen synthetic examples in tests/requests/gold.ts (9b574f4), evaluated on 035fc77. Windows Node 24, static production build, local rules only. The 20 examples were available during development. They are regression evidence, not an independent estimate of accuracy.
+
+| Checks | Observation |
+|---|---|
+| Q01–02 | Unclear design and rush terms remained open. Fully specified example produced zero redundant questions. |
+| Q03–05 | Tentative request excluded from checklist. Negative constraint retained without the feature. Payment method and simplicity tension raised. |
+| Q06 | Both conflicting dates kept. Repeated identical dates alone stay confirmed. Emoji and curly quotes preserve distinct offsets. |
+| Q07 | Five pages and payment have original evidence. Missing method asked in both languages. Switching question language preserves edits. |
+| Q09 | Plain-text markup and instruction examples produced no injected claims. Stubbed provider rejected fabricated or ambiguous quotes and bounded invalid-output retries, timeouts and quotas. |
+| Regression totals | 35 confirmed and 16 unclear spans, all 51 labels and evidence slices matched, 0 expected claims missed and 0 unsupported confirmations in this set. Missing decision lists matched all 20 examples. |
+| Browser timing | Median 119 ms on local Chrome over 20 requests, measured from automated fill through both clicks until draft visible. Excludes page load, reading time and external inference. |
+
+Additional regressions exercise invalid dates, equivalent counts, conflicting ownership, multiline requests, feature questions, ranges and payment variants. Initial issues included meeting dates treated as launch dates and the upper bound of a range treated as a fixed count. Rerun npm test and the Playwright suite after changes. Do not generalize these results to unrestricted free text. Unrecognized phrases, unfamiliar languages, long-distance negations and ambiguous ownership still need human review.
+
+Provider tests are isolated simulations. No API key, live model or model error UI in the static release. Before enabling remote suggestions, verify real transport failure handling, input retention, shared quotas, redaction and consent. Keep all suggestions out of the brief until explicitly reviewed.
