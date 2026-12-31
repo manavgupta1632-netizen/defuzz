@@ -1,7 +1,7 @@
 import {z} from "zod";
 import {decisions} from "../brief/extract";
 import {mask} from "../privacy/mask";
-import type {Draft} from "../brief/workspace";
+import type {Draft,Field} from "../brief/workspace";
 import type {Point} from "../review";
 
 const point=z.object({
@@ -18,10 +18,12 @@ const schema=z.object({
     edits:z.object({brief:edit.optional(),checklist:edit.optional(),en:edit.optional(),
       hi:edit.optional(),enMore:edit.optional(),hiMore:edit.optional()})
   }),
-  language:z.enum(["en","hi"]),expanded:z.boolean()
+  language:z.enum(["en","hi"]),expanded:z.boolean(),
+  outputs:z.object({brief:z.string(),checklist:z.string(),en:z.string(),hi:z.string(),enMore:z.string(),hiMore:z.string()}),
+  pending:z.array(z.string())
 });
 
-export type Snapshot={title:string;text:string;items:Point[];draft:Draft;language:"en"|"hi";expanded:boolean};
+export type Snapshot={title:string;text:string;items:Point[];draft:Draft;language:"en"|"hi";expanded:boolean;outputs:Record<Field,string>;pending:string[]};
 export type StorageKind="local"|"cloud";
 export type Project={id:string;revision:number;kind:StorageKind;owner?:string};
 export type Version={revision:number;created:string;snapshot:Snapshot;state:string};
@@ -46,7 +48,7 @@ export function validated(data:unknown):Snapshot{
     cursor=item.end;
   }
   if(JSON.stringify(snapshot).length>500000) throw new Error("This draft is too large to save.");
-  const fields=[snapshot.title,snapshot.text,...Object.values(snapshot.draft.changes).map(c=>c.value),
+  const fields=[snapshot.title,snapshot.text,...Object.values(snapshot.outputs),...Object.values(snapshot.draft.changes).map(c=>c.value),
     ...Object.values(snapshot.draft.edits).flatMap(e=>e?[e.value,e.base]:[])];
   if(fields.some(value=>mask(value).text!==value)) throw new Error("Remove or mask private details in the title and edits before saving.");
   return snapshot;

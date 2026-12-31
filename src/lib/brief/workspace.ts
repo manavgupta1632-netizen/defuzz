@@ -36,7 +36,7 @@ export function generate(points:Point[],changes:Changes){
   }
   for(const item of added) include(item.category,item.value," (Added by you)");
   const brief=[...new Set(facts),...en.pending.map(k=>k+" — To be confirmed")].join("\n");
-  return {missing:en.missing,added,outputs:{
+  return {pending:en.pending,missing:en.missing,added,outputs:{
     brief:brief||"To be confirmed",
     checklist:[...new Set(tasks)].join("\n")||"To be confirmed",
     en:en.questions.slice(0,5).join("\n"),hi:hi.questions.slice(0,5).join("\n"),

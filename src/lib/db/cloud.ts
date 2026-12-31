@@ -56,8 +56,15 @@ export async function cloudLoad(project:Project){
 async function write(project:Project,snapshot?:Snapshot){
   const user=await account(project.revision===0);
   if(!user || (project.owner && project.owner!==user.id)) throw new Error("The active account changed. Reopen the project.");
+  const questions=snapshot && ([snapshot.language,snapshot.language==="en"?"enMore":"hiMore"] as const)
+    .flatMap((field,group)=>{
+      const edit=snapshot.draft.edits[field];
+      return (edit?.value??snapshot.outputs[field]).split("\n").map((body,index)=>({
+        body,decision:edit?"manual":snapshot.pending[group*5+index]??"manual"
+      })).filter(q=>q.body.trim());
+    });
   const {data,error}=await connection().rpc(snapshot?"save_brief":"delete_brief",{
-    p_id:project.id,p_revision:project.revision,p_owner:user.id,...(snapshot?{p_snapshot:snapshot}:{})
+    p_id:project.id,p_revision:project.revision,p_owner:user.id,...(snapshot?{p_snapshot:{...snapshot,questions}}:{})
   });
   if(error) throw new Error(error.code==="40001"?conflict:unavailable);
   return {...project,revision:Number(data),owner:user.id};

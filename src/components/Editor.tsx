@@ -39,7 +39,12 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
   const [language,setLanguage]=useState<"en"|"hi">(initial?.snapshot.language??"en");
   const [history,setHistory]=useState<Draft[]>([initial?.snapshot.draft??empty]);
   const draft=history.at(-1)!;
-  const generated=useMemo(()=>generate(items,draft.changes),[items,draft.changes]);
+  const generated=useMemo(()=>{
+    const current=generate(items,draft.changes);
+    const saved=initial?.snapshot;
+    return saved && draft.changes===saved.draft.changes
+      ? {...current,outputs:saved.outputs,pending:saved.pending}:current;
+  },[items,draft.changes,initial]);
   const [expanded,expand]=useState(initial?.snapshot.expanded??false);
   const more=language==="en"?"enMore":"hiMore";
   const hasMore=!!generated.outputs[more] || !!draft.edits[more];
@@ -84,7 +89,7 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
         <button className="action" disabled={history.length===1} onClick={()=>setHistory(list=>list.slice(0,-1))}><Undo2 size={16}/>Undo</button>
         <button className="action" onClick={download}><Download size={16}/>Markdown</button>
         <button className="action" onClick={()=>window.print()}><Printer size={16}/>Print / PDF</button>
-        <SaveBrief initial={initial} content={{text,items,draft,language,expanded}}/>
+        <SaveBrief initial={initial} content={{text,items,draft,language,expanded,outputs:generated.outputs,pending:generated.pending}}/>
       </nav>
       <div className="spread binding">
         <section className="desk">

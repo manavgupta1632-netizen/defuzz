@@ -6,8 +6,8 @@ async function open(page:Page,input:string){
   await page.getByLabel("Client request").fill(input);
   await page.getByText("Check privacy").click();
   await page.getByText("Review request").click();
-  await expect(page.getByText("Reviewed copy")).toBeVisible();
-  expect(await page.getByText("Reviewed copy").locator("..").locator("p").nth(1).textContent()).toBe(input);
+  await expect(page.getByText("Reviewed copy",{exact:true})).toBeVisible();
+  expect(await page.getByText("Reviewed copy",{exact:true}).locator("..").locator("p").nth(1).textContent()).toBe(input);
 }
 test("Q04 Q06 exclusions, duplicate and conflicting quotes survive the review boundary",async({page})=>{
   await open(page,"📚 No login needed. Launch June 1. Launch June 8. Launch June 1.");

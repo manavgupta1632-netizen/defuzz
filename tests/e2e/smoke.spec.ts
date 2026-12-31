@@ -21,7 +21,7 @@ for(const width of [390,1280]){
    await page.getByLabel("Project brief").fill("My draft");
    await expect(page.getByLabel("Project brief")).toHaveValue("My draft");
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-   await page.getByText("My briefs").click();
+   await page.getByRole("link",{name:"My briefs"}).click();
    await page.getByText("Open a new brief").click();
    await expect(page.getByText("Check privacy")).toBeDisabled();
    await page.getByLabel("Client request").fill("Website with a blog. No login needed.");

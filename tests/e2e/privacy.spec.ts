@@ -35,8 +35,8 @@ for(const width of [390,1280]){
     await expect(page.getByText("More details were masked.",{exact:false})).toBeVisible();
     const expected=await preview.inputValue();
     await submit.click();
-    await expect(page.getByText("Reviewed copy")).toBeVisible();
-    expect(await page.getByText("Reviewed copy").locator("..").locator("p").nth(1).textContent()).toBe(expected);
+    await expect(page.getByText("Reviewed copy",{exact:true})).toBeVisible();
+    expect(await page.getByText("Reviewed copy",{exact:true}).locator("..").locator("p").nth(1).textContent()).toBe(expected);
     await expect(page.getByLabel("Checklist",{exact:true})).toHaveValue(/blog/);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     page.once("dialog",d=>d.accept());
@@ -76,5 +76,5 @@ test("Q10 input and preview limits preserve text",async({page})=>{
   await expect(preview).toHaveValue(long);
   await preview.fill("x");
   await page.getByText("Review request").click();
-  await expect(page.getByText("Reviewed copy")).toBeVisible();
+  await expect(page.getByText("Reviewed copy",{exact:true})).toBeVisible();
 });
