@@ -2,7 +2,7 @@ import {summarize, type Gap, type Point} from "../review";
 
 export type Correction={value:string; status:"Confirmed"|"Unclear"|"Missing"};
 export type Changes=Record<string,Correction>;
-export type Field="brief"|"checklist"|"en"|"hi";
+export type Field="brief"|"checklist"|"en"|"hi"|"enMore"|"hiMore";
 export type Draft={changes:Changes; edits:Partial<Record<Field,{base:string;value:string}>>};
 export const empty:Draft={changes:{},edits:{}};
 
@@ -39,14 +39,18 @@ export function generate(points:Point[],changes:Changes){
   return {missing:en.missing,added,outputs:{
     brief:brief||"To be confirmed",
     checklist:[...new Set(tasks)].join("\n")||"To be confirmed",
-    en:en.questions.join("\n"),hi:hi.questions.join("\n")
+    en:en.questions.slice(0,5).join("\n"),hi:hi.questions.slice(0,5).join("\n"),
+    enMore:en.questions.slice(5).join("\n"),hiMore:hi.questions.slice(5).join("\n")
   }};
 }
 
-export function documentSections(draft:Draft,generated:ReturnType<typeof generate>["outputs"],language:"en"|"hi"){
+export function documentSections(draft:Draft,generated:ReturnType<typeof generate>["outputs"],language:"en"|"hi",expanded=false){
+  const more=language==="en"?"enMore":"hiMore";
   return ([["Project brief","brief"],["Checklist","checklist"],["Questions",language]] as const).map(([name,key])=>{
-    const value=draft.edits[key]?.value ?? generated[key];
-    return {name,edited:!!draft.edits[key],text:value.trim()?value:key===language?"No open questions":"To be confirmed"};
+    const first=draft.edits[key]?.value ?? generated[key];
+    const second=key===language && expanded ? draft.edits[more]?.value ?? generated[more] : "";
+    const value=[first,second].filter(Boolean).join("\n");
+    return {name,edited:!!draft.edits[key] || (expanded && key===language && !!draft.edits[more]),text:value.trim()?value:key===language?"No open questions":"To be confirmed"};
   });
 }
 

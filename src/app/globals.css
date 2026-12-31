@@ -172,3 +172,14 @@ textarea{display:block;border:1px solid #b9a482;resize:vertical;width:100%;min-h
   .printDraft h2{font-size:19pt;margin:20pt 0 6pt;break-after:avoid}
   .printDraft div{white-space:pre-wrap;overflow-wrap:anywhere}
 }
+.indexLinks,.copy{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}
+.indexLinks{border-block:1px solid var(--rule);padding:10px 0;font-weight:600;font-size:14px;color:var(--rust)}
+.indexLinks a:hover{text-decoration:underline}
+.output,#questions{scroll-margin-top:100px}
+.output textarea{margin-bottom:4px}
+.copy span{font-size:13px;color:#306646}
+.output [role=alert]{margin-bottom:10px}
+.workspace .desk .adjust{min-height:44px}
+.workspace .desk .gap{padding:6px}
+.gap .adjust{display:inline-flex;margin-left:12px}
+@media(max-width:420px){.gap .adjust{display:flex;margin-left:0}.spread .desk{padding-inline:6%}}

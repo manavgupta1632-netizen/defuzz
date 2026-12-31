@@ -33,7 +33,7 @@ test("Q26 change a status, keep the source, undo, and fill a gap",async({page})=
   const checklist=page.getByLabel("Checklist",{exact:true});
   const brief=page.getByLabel("Project brief");
   await page.getByRole("button",{name:"Edit Features"}).click();
-  await page.getByLabel("Status",{exact:true}).selectOption("Unclear");
+  await page.getByRole("combobox",{name:"Status"}).selectOption("Unclear");
   await page.getByRole("button",{name:"Apply change"}).click();
   await expect(checklist).toHaveValue("[ ] Five pages");
   await expect(brief).toHaveValue(/Features — To be confirmed/);
@@ -71,4 +71,57 @@ test("Q28 Markdown download and print include only the current outputs",async({p
   expect(printed).not.toMatch(/private592|EMAIL_1|Reviewed copy/);
   const pdf=await page.pdf({path:info.outputPath("brief.pdf"),format:"A4"});
   expect(pdf.subarray(0,4).toString()).toBe("%PDF");
+});
+
+test("Q16 edit, copy each output, expand remaining questions and keep edits on a correction",async({page})=>{
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,"clipboard",{configurable:true,value:{
+      writeText:async(text:string)=>{document.body.dataset.copied=text}
+    }});
+  });
+  await start(page,"Website with a blog. Launch ASAP.");
+  const brief=page.getByLabel("Project brief");
+  const questions=page.getByRole("textbox",{name:"Questions",exact:true});
+  expect((await questions.inputValue()).split("\n")).toHaveLength(5);
+  await page.getByRole("button",{name:"Edit Features"}).click();
+  await page.getByLabel("Features wording").fill("News archive");
+  await page.getByRole("button",{name:"Apply change"}).click();
+  await expect(brief).toHaveValue(/News archive .Edited by you/);
+  await expect(page.locator(".sourceText")).toContainText("blog");
+  await expect(brief).toHaveValue(/To be confirmed/);
+  await page.getByRole("button",{name:"Copy project brief"}).click();
+  await expect(page.locator("body")).toHaveAttribute("data-copied",await brief.inputValue());
+  const tasks=page.getByLabel("Checklist",{exact:true});
+  await tasks.fill("My custom checklist");
+  await page.getByRole("button",{name:"Copy checklist"}).click();
+  await expect(page.locator("body")).toHaveAttribute("data-copied","My custom checklist");
+  await questions.fill("What should we build?");
+  await page.getByRole("button",{name:"Copy questions"}).click();
+  await expect(page.locator("body")).toHaveAttribute("data-copied","What should we build?");
+  await page.getByText("Show remaining questions").click();
+  await page.getByLabel("Additional questions").fill("Who will review?");
+  await page.getByRole("button",{name:"Copy questions"}).click();
+  await expect(page.locator("body")).toHaveAttribute("data-copied","What should we build?\nWho will review?");
+  await page.getByText("Show top five").click();
+  await expect(questions).toHaveValue("What should we build?");
+  await page.getByRole("button",{name:"Edit Features"}).click();
+  await page.getByRole("combobox",{name:"Status"}).selectOption("Unclear");
+  await page.getByRole("button",{name:"Apply change"}).click();
+  await expect(tasks).toHaveValue("My custom checklist");
+  await expect(page.getByText(/Review changed/).first()).toBeVisible();
+});
+
+test("Q16 denied clipboard selects the right text for manual copying",async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{
+    writeText:async()=>{throw new Error("denied")}
+  }}));
+  await start(page,"A website with payments");
+  for(const name of ["project brief","checklist","questions"]){
+    await page.getByRole("button",{name:"Copy "+name,exact:true}).click();
+    const manual=page.getByLabel("Manual copy of "+name);
+    await expect(manual).toBeFocused();
+    const selection=await manual.evaluate((el:HTMLTextAreaElement)=>el.value.slice(el.selectionStart,el.selectionEnd));
+    expect(selection).toBe(await manual.inputValue());
+    expect(selection.length).toBeGreaterThan(0);
+  }
 });

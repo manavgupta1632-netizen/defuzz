@@ -10,7 +10,8 @@ test("Q26 changing one status reflows the checklist without changing its evidenc
   expect(state.outputs.brief).toContain("Features — To be confirmed");
   expect(state.outputs.en).toMatch(/contact form/);
   expect(state.outputs.en).toMatch(/launch date/);
-  expect(state.outputs.en).toMatch(/website copy/);
+  expect(state.outputs.en.split("\n")).toHaveLength(5);
+  expect(state.outputs.enMore).toMatch(/website copy/);
   expect(state.outputs.en).toMatch(/Which pages/);
   expect(state.outputs.en).toMatch(/finished/);
   expect(point.status).toBe("Confirmed");

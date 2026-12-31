@@ -8,26 +8,27 @@ import { documentSections, empty, generate, markdown, type Correction, type Draf
 import Evidence,{PointEditor} from "./Evidence";
 import PrivacyPreview from "./PrivacyPreview";
 
-type OutputProps={
-  name:string;value:string;edited:boolean;stale:boolean;
-  update:(text:string)=>void;reset:()=>void;
-};
-
-function Output({name,value,edited,stale,update,reset}:OutputProps){
-  const [status,message]=useState("");
-  const field=useRef<HTMLTextAreaElement>(null);
-  return <section className="output">
-    <h2>{name}</h2>
-    {edited && <div className="ownership">Edited by you <button onClick={reset}>Use generated version</button></div>}
-    {stale && <p role="alert">Review changed. Your manual draft has been kept. Check it before sharing.</p>}
-    <textarea ref={field} aria-label={name} value={value} rows={6} onChange={e=>{update(e.target.value);message("")}}/>
-    <button className="action" onClick={async()=>{
-      try{await navigator.clipboard.writeText(value);message("Copied")}
-      catch{field.current?.select();message("Text selected. Use your device’s Copy command.")}
-    }}><Copy size={16}/>Copy {name.toLowerCase()}</button><span role="status">{status}</span>
-  </section>;
+function CopyControl({name,value}:{name:string;value:string}){
+  const [message,setMessage]=useState("");
+  const [fallback,select]=useState(false);
+  const manual=useRef<HTMLTextAreaElement>(null);
+  async function copy(){
+    try{
+      await navigator.clipboard.writeText(value);
+      select(false);
+      setMessage("Copied");
+    }catch{
+      select(true);
+      setMessage("Text selected. Use your device’s Copy command.");
+      requestAnimationFrame(()=>{manual.current?.focus();manual.current?.select()});
+    }
+  }
+  return <div className="copy">
+    <button className="action" onClick={copy} disabled={!value.trim()}><Copy size={16}/>Copy {name}</button>
+    <span role="status">{message}</span>
+    {fallback && <textarea readOnly aria-label={"Manual copy of "+name} ref={manual} value={value}/>}
+  </div>;
 }
-
 export default function Editor({isSample=false}:{isSample?:boolean}){
   return <PrivacyPreview sample={sample} isSample={isSample} reviewer={Review}/>;
 }
@@ -38,10 +39,16 @@ function Review({text,back,original}:{text:string;back:()=>void;original:React.R
   const [history,setHistory]=useState<Draft[]>([empty]);
   const draft=history.at(-1)!;
   const generated=useMemo(()=>generate(result.items,draft.changes),[result,draft.changes]);
-  const sections=documentSections(draft,generated.outputs,language);
+  const [expanded,expand]=useState(false);
+  const more=language==="en"?"enMore":"hiMore";
+  const hasMore=!!generated.outputs[more] || !!draft.edits[more];
+  const sections=documentSections(draft,generated.outputs,language,expanded);
+  const [typing,setTyping]=useState<Field|null>(null);
 
-  function commit(next:Draft){
-    setHistory(list=>[...list.slice(-49),next]);
+  function commit(next:Draft,field?:Field){
+    const grouped=field && typing===field;
+    setTyping(field??null);
+    setHistory(list=>[...(grouped?list.slice(0,-1):list.slice(-49)),next]);
   }
   function correct(key:string,value:Correction){
     commit({...draft,changes:{...draft.changes,[key]:value}});
@@ -49,12 +56,18 @@ function Review({text,back,original}:{text:string;back:()=>void;original:React.R
   function output(key:Field,name:string){
     const base=generated.outputs[key];
     const manual=draft.edits[key];
-    return <Output key={key} name={name} value={manual?.value??base}
-      edited={!!manual} stale={!!manual && manual.base!==base}
-      update={value=>commit({...draft,edits:{...draft.edits,[key]:{base:manual?.base??base,value}}})}
-      reset={()=>commit({...draft,edits:{...draft.edits,[key]:undefined}})}/>;
+    return <section className="output" key={key} id={"section-"+key}>
+      <h2>{name}</h2>
+      {manual && <div className="ownership">Edited by you
+        <button onClick={()=>commit({...draft,edits:{...draft.edits,[key]:undefined}})}>Use generated version</button>
+      </div>}
+      {manual && manual.base!==base && <p role="alert">Review changed. Your manual draft has been kept. Check it before sharing.</p>}
+      <textarea aria-label={name} rows={key==="brief"?9:5} value={manual?.value??base}
+        placeholder={key==="brief"||key==="checklist"?"To be confirmed":"No open questions"}
+        onBlur={()=>{setTyping(null)}}
+        onChange={event=>commit({...draft,edits:{...draft.edits,[key]:{base:manual?.base??base,value:event.target.value}}},key)}/>
+    </section>;
   }
-
   function download(){
     const url=URL.createObjectURL(new Blob([markdown(sections)],{type:"text/markdown;charset=utf-8"}));
     const link=document.createElement("a");
@@ -91,13 +104,22 @@ function Review({text,back,original}:{text:string;back:()=>void;original:React.R
           <p className="label">Editable draft</p>
           <a className="mobileJump" href="#source">View source and review points ↓</a>
           <p>Changes stay in this tab. Check your edits for private details before copying or exporting.</p>
+          <div className="indexLinks"><a href="#section-brief">Brief</a><a href="#section-checklist">Checklist</a><a href="#questions">Questions</a></div>
           {output("brief","Project brief")}
+          <CopyControl key={"b"+sections[0].text} name="project brief" value={sections[0].text}/>
           {output("checklist","Checklist")}
-          <div className="language" role="group" aria-label="Question language">
+          <CopyControl key={"c"+sections[1].text} name="checklist" value={sections[1].text}/>
+          <div id="questions" className="language" role="group" aria-label="Question language">
             <button aria-pressed={language==="en"} onClick={()=>setLanguage("en")}>English</button>
             <button aria-pressed={language==="hi"} onClick={()=>setLanguage("hi")}>Hinglish</button>
           </div>
           {output(language,language==="en"?"Questions":"Hinglish questions")}
+          {hasMore && <button className="action adjust" aria-expanded={expanded} onClick={()=>expand(!expanded)}>
+            {expanded?"Show top five":"Show remaining questions"}
+          </button>}
+          {hasMore && expanded && output(more,"Additional questions")}
+          {hasMore && <small>Only the visible question groups are copied and exported.</small>}
+          <CopyControl key={"q"+sections[2].text} name="questions" value={sections[2].text==="No open questions"?"":sections[2].text}/>
         </section>
       </div>
     </div>
