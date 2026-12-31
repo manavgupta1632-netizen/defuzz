@@ -1,6 +1,6 @@
 # Handoff
 
-**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP10.2 independent sessions and CP10.3 contribution verification, in parallel with CP00.2–3 evidence and proposal reconciliation. Lead to verify official group filing instructions before submission. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
+**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP10.2 independent sessions and zoom verification. Submission materials paused at user request. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
 
 [Commit checklist](PLAN.md) · [Tests](QA.md) · [Decisions](RECORDS.md)
 
@@ -47,3 +47,4 @@ Use Ready → In progress → Review → Passed, or Blocked / Deferred with reas
 - CP06 — the user confirmed submitting from a separate physical phone and receiving the replies on a laptop. The hosted project advanced after review. A separate hosted regression confirmed the masked synthetic email in preview and on arrival, with no raw marker in observed client requests.
 - CP10.1 — 09c5f23 deployed. Lint, typecheck, unit suite, 18 browser tests, isolated hosted answer flow and retry checks passed. First combined Vercel run had a question-field timeout. Isolated rerun passed without code changes. No independent usability feedback yet. Use [session guide](USABILITY.md) for 3–5 testers. Keep CP10 open.
 - CP10.2 — signed-out Vercel sample reached the expected checklist without horizontal overflow under sustained network throttling. Actual browser zoom and independent testing remain open.
+- CP10 engineering — fb879fe deployed. Version history and cloud questions follow new saves immediately. A first cloud insert retries with the same ID in the open editor and verifies owner and snapshot on conflict. [CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/53012727481), 66 unit tests, 19 default browser checks, four configured checks and two production reruns passed. The pre-fix reproduction left two synthetic briefs under an isolated guest. Cleanup now targets each test ID. No user data was targeted.
