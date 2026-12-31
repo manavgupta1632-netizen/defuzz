@@ -26,6 +26,62 @@ beforeAll(async()=>{
 },30000);
 afterAll(async()=>{await db.close()});
 
+test("Q19 approval, stale links, requests, access and locked parent history",async()=>{
+  const snapshot={title:"Bakery",text:"Owner only",items:[],pending:["Budget","Launch"],
+    outputs:{brief:"Generated",checklist:"Build"},draft:{changes:{},edits:{brief:{value:"Five pages"},en:{value:"Private question"}}}};
+  const expected={title:"Bakery",revision:1,brief:"Five pages",checklist:"Build",pending:snapshot.pending};
+  const save=(rev:number)=>db.query("select save_brief($1,$2,$3,$4)",[id,rev,alice,JSON.stringify(snapshot)]);
+  const issue=(t:string,rev=1)=>db.query("select signoff_link($1,$2,'issue',encode(sha256(convert_to($3,'UTF8')),'hex'))",[id,rev,t]);
+  const read=async(t:string)=>(await db.query("select read_signoff($1) as scope",[t])).rows[0];
+  const decide=(t:string,choice="approved",value="Test Client")=>db.query("select decide_signoff($1,$2,$3)",[t,choice,value]);
+  const [a,b,c,d,e,f]=[..."abcdef"].map(x=>x.repeat(64));
+  await actor(alice);
+  await save(0);
+  await actor(bob);
+  await expect(issue(a)).rejects.toThrow(/Unavailable/);
+  await actor(alice);
+  await issue(a);
+  await expect(issue(b)).rejects.toThrow(/Finish/);
+  await db.query("select signoff_link($1,1,'revoke')",[id]);
+  await expect(decide(a)).rejects.toThrow(/Unavailable/);
+  await issue(b);
+  await db.exec("reset role; update share_links set expires_at=now()");
+  await expect(decide(b)).rejects.toThrow(/Unavailable/);
+  await actor(alice);
+  await issue(c);
+  await db.exec("reset role; set role anon");
+  expect(await read(c)).toEqual({scope:expected});
+  expect(await rows("select read_questions('"+c+"') as result")).toEqual([{result:null}]);
+  await expect(db.query("select submit_answers($1,'{}')",[c])).rejects.toThrow(/Unavailable/);
+  for(const value of ["  ","a".repeat(81),"a\nb"])await expect(decide(c,"approved",value)).rejects.toThrow(/Invalid/);
+  await expect(decide(c,"invalid","x")).rejects.toThrow(/Invalid/);
+  await decide(c,"changes","Clarify [EMAIL_1]");
+  await expect(decide(c)).rejects.toThrow(/Unavailable/);
+  await actor(alice);
+  expect(await rows("select state from brief_versions")).toEqual([{state:"draft"}]);
+  await issue(d);
+  await decide(d);
+  expect(await read(d)).toEqual({scope:null});
+  await expect(issue(e)).rejects.toThrow(/Finish/);
+  const before=await rows("select * from brief_versions where revision=1");
+  expect(before[0]).toMatchObject({snapshot,state:"approved",approver_name:"Test Client"});
+  await save(1);
+  await issue(e,2);
+  await save(2);
+  await expect(decide(e)).rejects.toThrow(/Unavailable/);
+  await issue(f,3);
+  await decide(f);
+  expect(await rows("select * from brief_versions where revision=1")).toEqual(before);
+  expect(await rows("select outcome,masked_note,scope from approval_decisions where revision=1 order by created_at"))
+    .toEqual([{outcome:"changes",masked_note:"Clarify [EMAIL_1]",scope:expected},{outcome:"approved",masked_note:null,scope:expected}]);
+  await actor(bob);
+  expect(await rows("select * from approval_decisions")).toEqual([]);
+  await actor(alice);
+  await db.query("select delete_brief($1,3,$2)",[id,alice]);
+  await db.exec("reset role");
+  expect(await rows("select * from approval_decisions")).toEqual([]);
+});
+
 test("Q12 two authenticated guest IDs and an unauthenticated role are isolated",async()=>{
   await db.exec(`insert into public.projects(id,owner_id,title) values ('${id}','${alice}','A');
     insert into public.messages(project_id,kind,masked_text) values ('${id}','original','[EMAIL_1]');`);
