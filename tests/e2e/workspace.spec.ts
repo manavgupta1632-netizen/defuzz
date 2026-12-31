@@ -26,3 +26,49 @@ for(const width of [390,1280]){
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
+
+test("Q26 change a status, keep the source, undo, and fill a gap",async({page})=>{
+  const input="Five pages, contact form, no login. We supply photos by 5 May. Launch ASAP.";
+  await start(page,input);
+  const checklist=page.getByLabel("Checklist",{exact:true});
+  const brief=page.getByLabel("Project brief");
+  await page.getByRole("button",{name:"Edit Features"}).click();
+  await page.getByLabel("Status",{exact:true}).selectOption("Unclear");
+  await page.getByRole("button",{name:"Apply change"}).click();
+  await expect(checklist).toHaveValue("[ ] Five pages");
+  await expect(brief).toHaveValue(/Features — To be confirmed/);
+  await expect(page.locator(".sourceText")).toHaveText(input);
+  await page.getByRole("button",{name:"Undo"}).click();
+  await expect(checklist).toHaveValue(/contact form/);
+  await page.getByRole("button",{name:"Add Budget"}).click();
+  await page.getByLabel("Budget wording").fill("₹32,000");
+  await page.getByRole("button",{name:"Apply change"}).click();
+  await expect(brief).toHaveValue(/32,000 .Added by you/);
+  await expect(page.locator("mark")).toHaveCount(5);
+});
+
+test("Q28 Markdown download and print include only the current outputs",async({page},info)=>{
+  await start(page,"Please build a website with a blog. private592@example.invalid");
+  await page.getByText("Reveal original on this device").click();
+  await page.getByLabel("Checklist",{exact:true}).fill("[ ] Edited deliverable");
+  const pending=page.waitForEvent("download");
+  await page.getByRole("button",{name:"Markdown"}).click();
+  const file=await pending;
+  const {readFile}=await import("node:fs/promises");
+  const body=await readFile(await file.path(),"utf8");
+  expect(file.suggestedFilename()).toBe("defuzz-brief.md");
+  expect(body).toContain("Edited deliverable");
+  expect(body).toContain("To be confirmed");
+  expect(body).not.toMatch(/private592|EMAIL_1/);
+  await page.evaluate(()=>{window.print=()=>document.body.dataset.printed="yes"});
+  await page.getByRole("button",{name:"Print / PDF"}).click();
+  await expect(page.locator("body")).toHaveAttribute("data-printed","yes");
+  await page.emulateMedia({media:"print"});
+  await expect(page.locator(".workspace")).toBeHidden();
+  const printed=await page.locator("body").innerText();
+  expect(printed).toContain("Edited deliverable");
+  expect(printed).toContain("To be confirmed");
+  expect(printed).not.toMatch(/private592|EMAIL_1|Reviewed copy/);
+  const pdf=await page.pdf({path:info.outputPath("brief.pdf"),format:"A4"});
+  expect(pdf.subarray(0,4).toString()).toBe("%PDF");
+});

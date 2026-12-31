@@ -1,0 +1,58 @@
+import {summarize, type Gap, type Point} from "../review";
+
+export type Correction={value:string; status:"Confirmed"|"Unclear"|"Missing"};
+export type Changes=Record<string,Correction>;
+export type Field="brief"|"checklist"|"en"|"hi";
+export type Draft={changes:Changes; edits:Partial<Record<Field,{base:string;value:string}>>};
+export const empty:Draft={changes:{},edits:{}};
+
+function briefText(quote:string){
+  if (/ nahi chahiye$/i.test(quote)) return "Exclude "+quote.replace(/ nahi chahiye$/i,"");
+  return quote.replace(/\s+(?:bhi ho|chahiye)$/i,"");
+}
+
+export function generate(points:Point[],changes:Changes){
+  // Only derived copies are edited. Input offsets and quotations stay immutable.
+  const current=points.flatMap(point=>{
+    const edit=changes[point.start];
+    if(!edit) return [point];
+    if(edit.status==="Missing") return [];
+    return [{...point,quote:edit.value,unclear:edit.status==="Unclear",status:edit.status,reason:""}];
+  });
+  const added=Object.entries(changes).filter(([key])=>key.startsWith("gap:"))
+    .map(([key,edit])=>({category:key.slice(4) as Gap,value:edit.value}));
+  const resolved=added.map(item=>item.category);
+  const en=summarize(current,"en",resolved);
+  const hi=summarize(current,"hi",resolved);
+  const facts:string[]=[],tasks:string[]=[];
+  function include(category:Gap,value:string,label:string,task=value){
+    facts.push(category+" — "+value+label);
+    if(["Deliverable","Pages","Features"].includes(category)) tasks.push("[ ] "+task+label);
+  }
+  for(const point of current){
+    if(point.unclear) continue;
+    const edited=changes[point.start];
+    include(point.category,edited?point.quote:briefText(point.quote),edited?" (Edited by you)":"",point.quote);
+  }
+  for(const item of added) include(item.category,item.value," (Added by you)");
+  const brief=[...new Set(facts),...en.pending.map(k=>k+" — To be confirmed")].join("\n");
+  return {missing:en.missing,added,outputs:{
+    brief:brief||"To be confirmed",
+    checklist:[...new Set(tasks)].join("\n")||"To be confirmed",
+    en:en.questions.join("\n"),hi:hi.questions.join("\n")
+  }};
+}
+
+export function documentSections(draft:Draft,generated:ReturnType<typeof generate>["outputs"],language:"en"|"hi"){
+  return ([["Project brief","brief"],["Checklist","checklist"],["Questions",language]] as const).map(([name,key])=>{
+    const value=draft.edits[key]?.value ?? generated[key];
+    return {name,edited:!!draft.edits[key],text:value.trim()?value:key===language?"No open questions":"To be confirmed"};
+  });
+}
+
+export type Sections=ReturnType<typeof documentSections>;
+export function markdown(sections:Sections){
+  // Indented code blocks keep user-supplied HTML and Markdown inert.
+  return sections.map(({name,edited,text})=>"## "+name+(edited?" (Edited by you)":"")+
+    "\n\n"+text.split("\n").map(line=>"    "+line).join("\n")).join("\n\n")+"\n";
+}

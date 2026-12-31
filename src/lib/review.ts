@@ -1,7 +1,7 @@
 import {extract, type Candidate, type Decision} from "./brief/extract";
 
-type Gap=Decision|"Payment method"|"Page names"|"Copy owner"|"Complexity";
-type Language="en"|"hi";
+export type Gap=Decision|"Payment method"|"Page names"|"Copy owner"|"Complexity";
+export type Language="en"|"hi";
 // Order is the tie breaker for equal weights. Ask about scope before styling.
 const prompts:Record<Gap,[number,string,string]>={
   Deliverable:[15,"What should we deliver?","Kya banana hai?"],
@@ -56,7 +56,12 @@ function classify(found:Candidate[]){
 }
 
 export function review(input:string,language:Language="en"){
-  const items=classify(extract(input));
+  return summarize(classify(extract(input)), language);
+}
+
+export type Point=ReturnType<typeof classify>[number];
+
+export function summarize(items:Point[],language:Language="en",resolved:Gap[]=[]){
   const gaps=new Set<Gap>(core.filter(category=>!items.some(i=>i.category===category)));
   const open=new Set<Gap>(items.filter(i=>i.unclear).map(i=>i.category));
   const confirmed=items.filter(i=>!i.unclear);
@@ -68,7 +73,9 @@ export function review(input:string,language:Language="en"){
     if(!has("Features",/razorpay|stripe|paypal|upi/i)) gaps.add("Payment method");
     if(has("Features",/accounts/i) && items.some(i=>i.category==="Design" && /simple/i.test(i.quote))) open.add("Complexity");
   }
-  const questions=priority.filter(k=>open.has(k)||gaps.has(k)).map(k=>{
+  for(const decision of resolved) gaps.delete(decision);
+  const pending=priority.filter(k=>open.has(k)||gaps.has(k));
+  const questions=pending.map(k=>{
     if(k==="Features" && open.has(k)){
       const quotes=[...new Set(items.filter(i=>i.unclear && i.category===k).map(i=>i.quote))];
       return language==="en"?"Should we include "+quotes.join(", ")+"?":quotes.join(", ")+" include karna hai?";
@@ -76,5 +83,5 @@ export function review(input:string,language:Language="en"){
     return prompts[k][language==="en"?1:2];
   });
   const checklist=[...new Set(confirmed.filter(i=>["Deliverable","Features","Pages"].includes(i.category)).map(i=>i.quote))];
-  return {items,questions,missing:[...gaps],checklist};
+  return {items,questions,pending,missing:[...gaps],checklist};
 }
