@@ -5,7 +5,7 @@ const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const client=url && key ? createClient(url,key,{auth:{flowType:"pkce"}}):null;
 const redirectTo=()=>window.location.origin+base+"/app/";
-function connection(){
+export function connection(){
   if(!client) throw new Error(unavailable);
   return client;
 }
@@ -53,9 +53,7 @@ export async function cloudLoad(project:Project){
   return {...entry,versions:data.map(row=>({revision:row.revision,created:row.created_at,state:row.state,snapshot:row.snapshot}))};
 }
 
-async function write(project:Project,snapshot?:Snapshot){
-  const user=await account(project.revision===0);
-  if(!user || (project.owner && project.owner!==user.id)) throw new Error("The active account changed. Reopen the project.");
+export function projected(snapshot:Snapshot){
   const questions=snapshot && ([snapshot.language,snapshot.language==="en"?"enMore":"hiMore"] as const)
     .flatMap((field,group)=>{
       const edit=snapshot.draft.edits[field];
@@ -63,9 +61,15 @@ async function write(project:Project,snapshot?:Snapshot){
         body,decision:edit?"manual":snapshot.pending[group*5+index]??"manual"
       })).filter(q=>q.body.trim());
     });
+  return {...snapshot,questions};
+}
+async function write(project:Project,snapshot?:Snapshot){
+  const user=await account(project.revision===0);
+  if(!user || (project.owner && project.owner!==user.id)) throw new Error("The active account changed. Reopen the project.");
   const {data,error}=await connection().rpc(snapshot?"save_brief":"delete_brief",{
-    p_id:project.id,p_revision:project.revision,p_owner:user.id,...(snapshot?{p_snapshot:{...snapshot,questions}}:{})
+    p_id:project.id,p_revision:project.revision,p_owner:user.id,...(snapshot?{p_snapshot:projected(snapshot)}:{})
   });
+  if(error?.message==="Review pending replies first") throw new Error("Review pending replies first. Save a separate copy to keep your edits.");
   if(error) throw new Error(error.code==="40001"?conflict:unavailable);
   return {...project,revision:Number(data),owner:user.id};
 }
