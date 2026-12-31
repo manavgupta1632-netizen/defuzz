@@ -213,3 +213,26 @@ textarea{display:block;border:1px solid #b9a482;resize:vertical;width:100%;min-h
 .reply textarea{margin:10px 0;min-height:96px}
 body:has(.replies) header .action{display:none}
 @media print{.mail{display:none}}
+
+/* Sign-off keeps the saved wording and unresolved decisions on one sheet. */
+.signoff,.sealSheet,.sealPanel{overflow-wrap:anywhere}
+.sealSheet h2{font:500 clamp(32px,5vw,48px)/1.05 var(--serif);margin:14px 0 26px}
+.sealSheet h3,.signoff legend,.sealPanel h3{font:600 27px/1.16 var(--serif);margin:20px 0 8px}
+.sealSheet p:not(.label){white-space:pre-wrap;line-height:1.65;font-size:16px}
+.openItems{padding:12px 20px 16px;background:#ede4cc;border-left:3px solid #89562e;margin:24px 0}
+.openItems h3{margin-top:0}
+.openItems ul{list-style:disc;padding-left:20px;columns:2}
+.openItems p:last-child{margin:10px 0 0}
+.signoff fieldset{min-width:0;border-top:1px dashed #977959;padding-top:14px}
+.signoff legend{padding-right:16px}
+.signoff label{display:block;padding:10px 0;cursor:pointer}
+.signoff input:not([type=text]){width:18px;height:18px;vertical-align:middle;accent-color:var(--rust);margin-right:10px}
+.signoff input[type=text]{display:block;width:100%;padding:8px;border-bottom:2px solid var(--rust);font:italic 28px var(--serif);background:#fffcf4}
+.signoff .button{margin-top:14px}
+.sealPanel summary{display:flex;align-items:center;gap:10px;min-height:44px}
+.sealPanel summary:after{content:"+";margin-left:auto;font-size:23px}
+.sealPanel[open] summary:after{content:"−"}
+.sealPanel .sealSheet{border-top:1px solid var(--rule);padding-top:10px}
+.sealPanel time{display:block;font-size:13px}
+.sealPanel .decision{padding:14px 0;border-top:1px dashed var(--rule);white-space:pre-wrap}
+@media(max-width:540px){.openItems ul{columns:1}.sealPanel .row{flex-wrap:wrap}}

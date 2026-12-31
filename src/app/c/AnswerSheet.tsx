@@ -1,14 +1,10 @@
 "use client";
 
 import {useEffect,useRef,useState} from "react";
-import {createClient} from "@supabase/supabase-js";
+import {publicClient as api} from "@/lib/db/publicClient";
 import type {Sheet} from "@/lib/db/links";
 import {mask} from "@/lib/privacy/mask";
 
-const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const api=url&&key?createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},
-  global:{fetch:(input,init)=>fetch(input,{...init,cache:"no-store",referrerPolicy:"no-referrer"})}}):null;
 
 export default function AnswerSheet(){
   const token=useRef("");
