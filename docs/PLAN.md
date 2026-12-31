@@ -108,6 +108,8 @@ D + B · 10% · F13 F14
 
 ## CP10 Harden and validate the build
 
+[Engineering results and remaining gates](CP10-CHECKS.md). Automated checks passed. External log review, independent sessions and rehearsal remain outstanding. Submission work is paused.
+
 D + all · 15%
 
 **Exit gate** — Record Q01–Q28 outcomes for shipped features, including skipped and deferred cases. Block release for leaked data, altered approvals or unsupported confirmed items. Document exclusions and rerun fixes.

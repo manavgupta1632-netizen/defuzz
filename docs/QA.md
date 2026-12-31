@@ -33,6 +33,8 @@ These are specifications, not executed tests. Use Vitest for pure logic, integra
 | Q27 | Client changes five pages to seven after an owner edit. Reject, ask again, then compare and approve a fresh reply. | Both values visible. Rejection preserves brief. New question link scoped correctly. No silent overwrite. |
 | Q28 | Download Markdown and print to PDF with unresolved decisions and edited checklist. | Both outputs match reviewed content, preserve placeholders and omit private notes and tokens. |
 
+[CP10 acceptance results and limitations](CP10-CHECKS.md)
+
 ## Results protocol
 
 For each run record SHA, model, prompt revision, fixture set, environment, date and reviewer. Record expected versus actual, pass/fail/blocked/skipped and follow-up issue per Q ID. Never count skipped as passed. Use human matching of atomic claims. Record correct labels / matched claims, missed / expected claims, unsupported Confirmed count, wrong evidence count and median paste-to-review time. Report sample sizes. Target zero unsupported confirmations on the suite, without claiming a universal guarantee.

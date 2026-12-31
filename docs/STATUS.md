@@ -1,6 +1,6 @@
 # Handoff
 
-**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP10 remaining hardening and validation. Submission materials paused at user request. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
+**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP10 independent usability sessions and retest. Submission materials paused at user request. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
 
 [Commit checklist](PLAN.md) · [Tests](QA.md) · [Decisions](RECORDS.md)
 
@@ -16,7 +16,7 @@
 | CP07 | Lock client-approved versions | Passed | 6d98a38, 2cb2046, bfcdf2f | Q19 local and live, 1 Jan 2027 |
 | CP08 | Compare new work to approved scope | Passed | [CI 31b30be](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/53024403874) | Q13–15 and Q20, 1 Jan 2027 |
 | CP09 | Measure readiness and support Hinglish | Passed | [CI 51a06ec](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/53026800642) | Q07 and Q21, 1 Jan 2027 |
-| CP10 | Harden and validate the build | In progress | [Results](ROUND2-VALIDATION.md) · [CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52996576121) | Independent testing pending |
+| CP10 | Harden and validate the build | In progress | [Engineering checks](CP10-CHECKS.md) · [CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/53028978827) | Independent testing, external logs and rehearsal pending |
 | CP11 | Rehearse and submit | Pending | — | — |
 | CP12 | Optional project graph | Optional | — | — |
 
