@@ -1,6 +1,6 @@
 import {summarize, type Gap, type Point} from "../review";
 
-export type Correction={value:string; status:"Confirmed"|"Unclear"|"Missing"};
+export type Correction={value:string;replyId?:string; status:"Confirmed"|"Unclear"|"Missing"};
 export type Changes=Record<string,Correction>;
 export type Field="brief"|"checklist"|"en"|"hi"|"enMore"|"hiMore";
 export type Draft={changes:Changes; edits:Partial<Record<Field,{base:string;value:string}>>};
@@ -32,9 +32,9 @@ export function generate(points:Point[],changes:Changes){
   for(const point of current){
     if(point.unclear) continue;
     const edited=changes[point.start];
-    include(point.category,edited?point.quote:briefText(point.quote),edited?" (Edited by you)":"",point.quote);
+    include(point.category,edited?point.quote:briefText(point.quote),edited?.replyId?" (Client reply)":edited?" (Edited by you)":"",point.quote);
   }
-  for(const item of added) include(item.category,item.value," (Added by you)");
+  for(const item of added) include(item.category,item.value,changes["gap:"+item.category]?.replyId?" (Client reply)":" (Added by you)");
   const brief=[...new Set(facts),...en.pending.map(k=>k+" — To be confirmed")].join("\n");
   return {pending:en.pending,missing:en.missing,added,outputs:{
     brief:brief||"To be confirmed",

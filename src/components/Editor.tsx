@@ -89,10 +89,11 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
         <button className="action" disabled={history.length===1} onClick={()=>setHistory(list=>list.slice(0,-1))}><Undo2 size={16}/>Undo</button>
         <button className="action" onClick={download}><Download size={16}/>Markdown</button>
         <button className="action" onClick={()=>window.print()}><Printer size={16}/>Print / PDF</button>
-        <SaveBrief initial={initial} content={{text,items,draft,language,expanded,outputs:generated.outputs,pending:generated.pending}}/>
+        <SaveBrief initial={initial} content={{text,items,draft,language,expanded,outputs:generated.outputs,pending:generated.pending,responses:initial?.snapshot.responses}}/>
       </nav>
       <div className="spread binding">
         <section className="desk">
+          {initial?.snapshot.responses?.map(r=><blockquote key={r.id}><strong>Client reply · {r.question}</strong><p>{r.answer}</p></blockquote>)}
           <Evidence text={text} items={items} original={original} changes={draft.changes} change={correct}/>
           <h2>Open decisions</h2>
           {generated.missing.length===0 && <p>No missing fields detected.</p>}
@@ -101,7 +102,7 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
             <PointEditor name={name} save={value=>correct("gap:"+name,value)}/>
           </div>)}
           {generated.added.map(({category,value})=><div className="gap" key={category}>
-            <strong className="owner">Added by you</strong> · {category} — {value}
+            <strong className="owner">{draft.changes["gap:"+category]?.replyId?"Client reply":"Added by you"}</strong> · {category} — {value}
             <PointEditor name={category} initial={value} save={edit=>correct("gap:"+category,edit)}/>
           </div>)}
           <a className="mobileJump" href="#draft">Return to draft ↑</a>

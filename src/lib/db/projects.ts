@@ -9,7 +9,7 @@ const point=z.object({
   quote:z.string(),reason:z.string(),subject:z.string(),unclear:z.boolean(),
   status:z.enum(["Confirmed","Unclear"])
 });
-const correction=z.object({value:z.string(),status:z.enum(["Confirmed","Unclear","Missing"])});
+const correction=z.object({replyId:z.uuid().optional(),value:z.string(),status:z.enum(["Confirmed","Unclear","Missing"])});
 const edit=z.object({base:z.string(),value:z.string()});
 const schema=z.object({
   title:z.string().trim().min(1).max(100),text:z.string().min(1).max(8000),
@@ -20,10 +20,11 @@ const schema=z.object({
   }),
   language:z.enum(["en","hi"]),expanded:z.boolean(),
   outputs:z.object({brief:z.string(),checklist:z.string(),en:z.string(),hi:z.string(),enMore:z.string(),hiMore:z.string()}),
-  pending:z.array(z.string())
+  pending:z.array(z.string()),
+  responses:z.array(z.object({id:z.uuid(),question:z.string(),answer:z.string()})).optional()
 });
 
-export type Snapshot={title:string;text:string;items:Point[];draft:Draft;language:"en"|"hi";expanded:boolean;outputs:Record<Field,string>;pending:string[]};
+export type Snapshot={title:string;text:string;items:Point[];draft:Draft;language:"en"|"hi";expanded:boolean;outputs:Record<Field,string>;pending:string[];responses?:{id:string;question:string;answer:string}[]};
 export type StorageKind="local"|"cloud";
 export type Project={id:string;revision:number;kind:StorageKind;owner?:string};
 export type Version={revision:number;created:string;snapshot:Snapshot;state:string};

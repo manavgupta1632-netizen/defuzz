@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect,useState} from "react";
+import QuestionLinks from "@/components/QuestionLinks";
 import {load,address,base} from "@/lib/db/projects";
 import {Review} from "@/components/Editor";
 
@@ -32,6 +33,7 @@ export default function Saved(){
       </a>)}
     </details>
     {historical && <p>Viewing a snapshot. Saving your edits creates a separate brief.</p>}
+    {!historical && data.kind==="cloud" && <QuestionLinks snapshot={selected.snapshot} project={data} title={data.title}/>}
     <Review text={selected.snapshot.text} original={null} initial={{project:data,snapshot:selected.snapshot,historical}}/>
   </div>;
 }

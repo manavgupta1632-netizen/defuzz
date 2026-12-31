@@ -32,7 +32,7 @@ export default function Evidence({text,items,original,children,changes,change}:{
       return <div className="point" key={item.start}>
       <button className="cite" id={"point-"+item.start} aria-controls={"quote-"+item.start}
         aria-pressed={active===item.start} onClick={()=>{select(item.start);jump("quote-"+item.start)}}>
-        <span><strong className={edit?"owner":item.unclear?"maybe":"yes"}>{edit?"Edited by you · "+edit.status:item.status}</strong> · {item.category}</span>
+        <span><strong className={edit?"owner":item.unclear?"maybe":"yes"}>{edit?(edit.replyId?"Client reply · ":"Edited by you · ")+edit.status:item.status}</strong> · {item.category}</span>
         <Quote size={16} aria-hidden="true"/>
         {edit && <span className="revision">{edit.status==="Missing"?"To be confirmed":edit.value}</span>}
         <span className="citation">{edit?"Original wording · ":""}“{item.quote}”</span>

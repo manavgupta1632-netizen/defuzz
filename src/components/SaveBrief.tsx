@@ -34,7 +34,7 @@ export default function SaveBrief({initial,content}:{initial?:Loaded;content:Omi
     <button className="action saveButton" onClick={()=>{copy(false);notify("");dialog.current?.showModal()}}>
       <Bookmark size={16}/>{project?"Save v"+(project.revision+1):"Save brief"}
     </button>
-    {project && <a className="version" href={address(project)}>Saved v{project.revision} · History</a>}
+    {project && <a className="version" href={address(project)}>Saved v{project.revision} · History{project.kind==="cloud"?" & questions":""}</a>}
     <dialog ref={dialog} className="saveDialog" aria-label="Save a brief" onCancel={event=>{if(busy)event.preventDefault()}}>
       <form onSubmit={e=>{e.preventDefault();void submit()}}>
         <p className="label">My briefs</p>
