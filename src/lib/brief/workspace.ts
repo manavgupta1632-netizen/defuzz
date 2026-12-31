@@ -1,9 +1,11 @@
 import {summarize, type Gap, type Point} from "../review";
+import {readiness,type Group} from "./readiness";
+import {decisions,type Decision} from "./extract";
 
 export type Correction={value:string;replyId?:string; status:"Confirmed"|"Unclear"|"Missing"};
 export type Changes=Record<string,Correction>;
 export type Field="brief"|"checklist"|"en"|"hi"|"enMore"|"hiMore";
-export type Draft={changes:Changes; edits:Partial<Record<Field,{base:string;value:string}>>};
+export type Draft={changes:Changes; edits:Partial<Record<Field,{base:string;value:string}>>;excluded?:Group[]};
 export const empty:Draft={changes:{},edits:{}};
 
 function briefText(quote:string){
@@ -11,7 +13,7 @@ function briefText(quote:string){
   return quote.replace(/\s+(?:bhi ho|chahiye)$/i,"");
 }
 
-export function generate(points:Point[],changes:Changes){
+export function generate(points:Point[],changes:Changes,excluded:Group[]=[]){
   // Only derived copies are edited. Input offsets and quotations stay immutable.
   const current=points.flatMap(point=>{
     const edit=changes[point.start];
@@ -19,11 +21,21 @@ export function generate(points:Point[],changes:Changes){
     if(edit.status==="Missing") return [];
     return [{...point,quote:edit.value,unclear:edit.status==="Unclear",status:edit.status,reason:""}];
   });
-  const added=Object.entries(changes).filter(([key])=>key.startsWith("gap:"))
+  const added=Object.entries(changes).filter(([key,c])=>key.startsWith("gap:")&&c.status==="Confirmed"&&c.value.trim())
     .map(([key,edit])=>({category:key.slice(4) as Gap,value:edit.value}));
   const resolved=added.map(item=>item.category);
-  const en=summarize(current,"en",resolved);
-  const hi=summarize(current,"hi",resolved);
+  // Include additions when deriving subquestions, without fabricating source offsets.
+  const additions=added.flatMap(({category,value})=>decisions.includes(category as Decision)
+    ?[{category:category as Decision,quote:value}]:[]);
+  const en=summarize(current,"en",resolved,additions);
+  const hi=summarize(current,"hi",resolved,additions);
+  const report=readiness(en.pending,excluded);
+  const keep=(gap:Gap)=>!report.skipped.includes(gap);
+  for(const summary of [en,hi]){
+    summary.questions=summary.questions.filter((_,i)=>keep(summary.pending[i]));
+    summary.pending=summary.pending.filter(keep);
+    summary.missing=summary.missing.filter(keep);
+  }
   const facts:string[]=[],tasks:string[]=[];
   function include(category:Gap,value:string,label:string,task=value){
     facts.push(category+" — "+value+label);
@@ -36,7 +48,7 @@ export function generate(points:Point[],changes:Changes){
   }
   for(const item of added) include(item.category,item.value,changes["gap:"+item.category]?.replyId?" (Client reply)":" (Added by you)");
   const brief=[...new Set(facts),...en.pending.map(k=>k+" — To be confirmed")].join("\n");
-  return {pending:en.pending,missing:en.missing,added,outputs:{
+  return {report,pending:en.pending,missing:en.missing,added,outputs:{
     brief:brief||"To be confirmed",
     checklist:[...new Set(tasks)].join("\n")||"To be confirmed",
     en:en.questions.slice(0,5).join("\n"),hi:hi.questions.slice(0,5).join("\n"),

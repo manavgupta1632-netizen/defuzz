@@ -10,6 +10,7 @@ import SaveBrief,{type Loaded} from "./SaveBrief";
 import dynamic from "next/dynamic";
 import {address} from "@/lib/db/projects";
 import PrivacyPreview from "./PrivacyPreview";
+import Readiness from "./Readiness";
 
 const QuestionLinks=dynamic(()=>import("./QuestionLinks"));
 const SignoffPanel=dynamic(()=>import("./SignoffPanel"));
@@ -55,9 +56,9 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
   const [history,setHistory]=useState<Draft[]>([initial?.snapshot.draft??empty]);
   const draft=history.at(-1)!;
   const generated=useMemo(()=>{
-    const current=generate(items,draft.changes);
+    const current=generate(items,draft.changes,draft.excluded);
     const saved=initial?.snapshot;
-    return saved && draft.changes===saved.draft.changes
+    return saved && draft.changes===saved.draft.changes && draft.excluded===saved.draft.excluded
       ? {...current,outputs:saved.outputs,pending:saved.pending}:current;
   },[items,draft.changes,initial]);
   const [expanded,expand]=useState(initial?.snapshot.expanded??false);
@@ -101,6 +102,7 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
 
   return <>
     <div className="workspace">
+      <Readiness report={generated.report} change={locked&&!fork?undefined:excluded=>commit({...draft,excluded})}/>
       {record && <>
         <details className="versions" key={record.project.id}>
           <summary>{record.snapshot.title} · Version {record.revision} · Version history</summary>

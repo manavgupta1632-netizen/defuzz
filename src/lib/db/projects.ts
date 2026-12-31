@@ -1,4 +1,5 @@
 import {z} from "zod";
+import {groups} from "../brief/readiness";
 import {decisions} from "../brief/extract";
 import {mask} from "../privacy/mask";
 import type {Draft,Field} from "../brief/workspace";
@@ -14,6 +15,7 @@ const edit=z.object({base:z.string(),value:z.string()});
 const schema=z.object({
   title:z.string().trim().min(1).max(100),text:z.string().min(1).max(8000),
   items:z.array(point),draft:z.object({
+    excluded:z.array(z.enum(groups)).max(groups.length).optional(),
     changes:z.record(z.string().regex(/^(?:\d+|gap:[a-zA-Z ]+)$/),correction),
     edits:z.object({brief:edit.optional(),checklist:edit.optional(),en:edit.optional(),
       hi:edit.optional(),enMore:edit.optional(),hiMore:edit.optional()})

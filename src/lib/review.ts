@@ -61,11 +61,11 @@ export function review(input:string,language:Language="en"){
 
 export type Point=ReturnType<typeof classify>[number];
 
-export function summarize(items:Point[],language:Language="en",resolved:Gap[]=[]){
+export function summarize(items:Point[],language:Language="en",resolved:Gap[]=[],additions:Pick<Point,"category"|"quote">[]=[]){
   const gaps=new Set<Gap>(core.filter(category=>!items.some(i=>i.category===category)));
   const open=new Set<Gap>(items.filter(i=>i.unclear).map(i=>i.category));
   const confirmed=items.filter(i=>!i.unclear);
-  const has=(category:Decision,re:RegExp)=>confirmed.some(i=>i.category===category && re.test(i.quote));
+  const has=(category:Decision,re:RegExp)=>[...confirmed,...additions].some(i=>i.category===category && re.test(i.quote));
 
   if(has("Pages",/./) && !has("Pages",/:/)) gaps.add("Page names");
   if(has("Content",/photos|images|logo|assets/i) && !has("Content",/text|content|copy/i)) gaps.add("Copy owner");

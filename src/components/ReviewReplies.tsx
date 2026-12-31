@@ -53,7 +53,7 @@ export default function ReviewReplies({project:p,snapshot:s,list,again}:Props){
         if(!e.manual)changes[e.key]={replyId:e.id,value:e.answer,status:"Confirmed"};
       }
       const draft={...s.draft,changes};
-      const {outputs,pending}=generate(s.items,changes);
+      const {outputs,pending}=generate(s.items,changes,s.draft.excluded);
       const snapshot=validated({...s,draft,outputs,pending,responses});
       const {data,error}=await connection().rpc("review_answers",{
         p_id:p.id,p_rev:p.revision,p_link:rows[0].link_id,p_choices:choices,p_snapshot:projected(snapshot)
