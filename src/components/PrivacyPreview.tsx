@@ -13,10 +13,11 @@ const privateField = {
 type Props = {
   sample:string;
   isSample:boolean;
+  followUp?:boolean;
   reviewer:React.ComponentType<{text:string;back:()=>void;original:React.ReactNode}>;
 };
 
-export default function PrivacyPreview({sample,isSample,reviewer:Reviewer}:Props){
+export default function PrivacyPreview({sample,isSample,reviewer:Reviewer,followUp}:Props){
   const interactive = useSyncExternalStore(subscribe, () => true, () => false);
   const [original,setOriginal]=useState(isSample?sample:"");
   const [draft,setDraft]=useState<string|null>(null);
@@ -79,7 +80,7 @@ export default function PrivacyPreview({sample,isSample,reviewer:Reviewer}:Props
   </div>;
 
   if(draft===null) return <section className="desk">
-    <p className="label">{original===sample?"Sample request":"New brief"}</p>
+    <p className="label">{followUp?"Scope comparison":original===sample?"Sample request":"New brief"}</p>
     <h1>What did your client say?</h1>
     <p>Paste a message. You’ll check a masked copy before the local review.</p>
     <textarea {...privateField} ref={field} disabled={!interactive} aria-label="Client request"

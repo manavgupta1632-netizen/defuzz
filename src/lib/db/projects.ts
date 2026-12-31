@@ -21,10 +21,15 @@ const schema=z.object({
   language:z.enum(["en","hi"]),expanded:z.boolean(),
   outputs:z.object({brief:z.string(),checklist:z.string(),en:z.string(),hi:z.string(),enMore:z.string(),hiMore:z.string()}),
   pending:z.array(z.string()),
+  comparison:z.object({
+    base:z.int().positive(),message:z.string().min(1).max(8000),
+    rows:z.array(z.object({quote:z.string(),start:z.int().nonnegative(),old:z.array(z.string()),
+      kind:z.enum(["Added","Covered","Changed","Unclear","Removed"]),decision:z.enum(["Accepted","Rejected","Open","Covered"])}))
+  }).optional(),
   responses:z.array(z.object({id:z.uuid(),question:z.string(),answer:z.string()})).optional()
 });
 
-export type Snapshot={title:string;text:string;items:Point[];draft:Draft;language:"en"|"hi";expanded:boolean;outputs:Record<Field,string>;pending:string[];responses?:{id:string;question:string;answer:string}[]};
+export type Snapshot={title:string;text:string;items:Point[];draft:Draft;language:"en"|"hi";expanded:boolean;outputs:Record<Field,string>;pending:string[];responses?:{id:string;question:string;answer:string}[];comparison?:z.infer<typeof schema>["comparison"]};
 export type StorageKind="local"|"cloud";
 export type Project={id:string;revision:number;kind:StorageKind;owner?:string};
 export type Version={revision:number;created:string;snapshot:Snapshot;state:string};
@@ -42,6 +47,10 @@ export function validated(data:unknown):Snapshot{
   const result=schema.safeParse(data);
   if(!result.success) throw new Error("Check the title and draft format.");
   const snapshot=result.data;
+  const review=snapshot.comparison;
+  if(review&&(mask(review.message).text!==review.message||review.rows.some(r=>
+    !r.quote||review.message.slice(r.start,r.start+r.quote.length)!==r.quote||r.old.some(id=>!/^(brief|checklist):\d+$/.test(id))
+  )))throw new Error("Invalid comparison source.");
   let cursor=0;
   for(const item of snapshot.items){
     if(item.start<cursor || item.end>snapshot.text.length || item.start>=item.end ||

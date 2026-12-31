@@ -112,11 +112,18 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
             Version {v.revision} · {v.state} · {new Date(v.created).toLocaleString()}
           </a>)}
         </details>
+        {record.snapshot.comparison&&<details className="mail sealPanel">
+          <summary>Scope decisions · from v{record.snapshot.comparison.base}</summary>
+          <a className="action" href={address(record.project,record.snapshot.comparison.base)}>View original approval</a>
+          <p>{record.snapshot.comparison.message}</p>
+          {record.snapshot.comparison.rows.map((r,i)=><p key={i}><strong>{r.kind} · {r.decision}</strong> “{r.quote}” {r.old.join(", ")}</p>)}
+        </details>}
         {record.project.kind==="cloud" &&
           <SignoffPanel key={record.project.id+":"+record.revision} record={record} dirty={!!dirty} onState={updateState}/>}
         {record.historical && !locked && <p>Viewing a snapshot. Saving your edits creates a separate brief.</p>}
         {locked && <div className="mail">
           <strong>Approved version {record.revision} is locked.</strong>
+          {!dirty&&!fork&&<p><a className="action" href={address(record.project,record.revision)+"&changes=1"}>Compare a follow-up</a></p>}
           {!record.historical && !fork && <>
             {dirty&&<p>Your unsaved edits are still available in the draft.</p>}
             <button className="button" onClick={()=>setFork(true)}>Start a new draft</button>

@@ -236,3 +236,11 @@ body:has(.replies) header .action{display:none}
 .sealPanel time{display:block;font-size:13px}
 .sealPanel .decision{padding:14px 0;border-top:1px dashed var(--rule);white-space:pre-wrap}
 @media(max-width:540px){.openItems ul{columns:1}.sealPanel .row{flex-wrap:wrap}}
+
+.scopeReview{overflow-wrap:anywhere}
+.scopeReview details{margin:18px 0}
+.scopeReview summary{cursor:pointer;font-weight:600}
+.scopeNote{margin:22px 0;padding:16px 20px;border-left:3px double #96442c;background:rgba(182,127,54,.075)}
+.scopeNote h2{margin:10px 0;font-size:26px}
+.scopeNote [aria-pressed=true]{background:#334c39;color:#fff9ed;padding:7px 14px;border-radius:4px}
+.scopeReview .sealSheet{border-block:1px solid var(--rule);margin:20px 0;padding:18px 0}

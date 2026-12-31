@@ -51,8 +51,11 @@ if(process.env.TEST_SIGNOFF==="1")test("Q19 owner and phone sign the identical s
 if(process.env.LIVE_SIGNOFF_URL)test("Q19 live sign-off in two independent profiles",async({page,browser})=>{
   test.setTimeout(240000);
   const root=process.env.LIVE_SIGNOFF_URL;
+  page.on("response",res=>{
+    if(!res.ok()&&res.url().includes(".supabase.co/"))console.log(new URL(res.url()).pathname,res.status());
+  });
   const mobile=await browser.newPage({viewport:{width:375,height:812}});
-  const title="Q19 synthetic "+crypto.randomUUID();
+  const title="Q19 synthetic "+crypto.randomUUID().replace(/\d/g,n=>String.fromCharCode(103+Number(n)));
   await page.goto(root+"/app/new/");
   await page.getByLabel("Client request").fill("Five pages for a bakery website. Owner only.");
   await page.getByText("Check privacy").click();
@@ -63,8 +66,8 @@ if(process.env.LIVE_SIGNOFF_URL)test("Q19 live sign-off in two independent profi
   await page.getByLabel("Brief title").fill(title);
   await page.getByRole("combobox",{name:"Storage"}).selectOption("cloud");
   await page.getByText("Save to cloud").click();
+  await expect(page.getByText(/Saved v1/)).toBeVisible({timeout:30000});
   try{
-    await expect(page.getByText(/Saved v1/)).toBeVisible({timeout:30000});
     await verifySignoff(page,mobile);
   }finally{
     await mobile.close();
@@ -78,6 +81,8 @@ if(process.env.LIVE_SIGNOFF_URL)test("Q19 live sign-off in two independent profi
 });
 
 async function verifySignoff(page:Page,mobile:Page){
+    page.setDefaultTimeout(20000);
+    mobile.setDefaultTimeout(20000);
     await page.getByText("Preview for approval · v1").click();
     const issue=async()=>{
       await page.getByText("Create approval link").click();
@@ -118,14 +123,57 @@ async function verifySignoff(page:Page,mobile:Page){
     await expect(mobile.getByText("Link unavailable")).toBeVisible();
     await expect(page.getByText(/Approved by Sample Client/)).toBeVisible({timeout:22000});
     await expect(page.getByLabel("Project brief",{exact:true})).toHaveCount(0);
+    await verifyScope(page,mobile);
     await page.getByText("Start a new draft").click();
     await page.getByLabel("Project brief",{exact:true}).fill("Seven pages");
-    await page.getByText("Save v2",{exact:true}).click();
+    await page.getByText("Save v3",{exact:true}).click();
     await page.getByText("Save to cloud").click();
-    await expect(page.getByText(/Saved v2/)).toBeVisible({timeout:10000});
+    await expect(page.getByText(/Saved v3/)).toBeVisible({timeout:15000});
     await page.locator(".versions summary").click();
     await page.getByText(/Version 1 · approved/).click();
     await expect(page.locator(".sealSheet")).toContainText("Five pages");
     await expect(page.locator(".sealSheet")).not.toContainText("Seven pages");
     await expect(page.getByText("Start a new draft")).toHaveCount(0);
+}
+
+async function verifyScope(page:Page,mobile:Page){
+  page.setDefaultTimeout(20000);
+  const requests:string[]=[];
+  page.on("request",r=>{if(r.url().includes("/rest/v1/"))requests.push(r.postData()??"")});
+  await page.getByText("Compare a follow-up").click();
+  await page.getByLabel("Client request").fill("Eight instead of five, add booking, maybe a blog, private@example.invalid");
+  await page.getByText("Check privacy").click();
+  await page.getByText("Review request").click();
+  await page.getByText("Reject all").click();
+  await expect(page.getByText(/No draft created/)).toBeVisible();
+  await expect(page.getByText(/Create draft/)).toHaveCount(0);
+  const accept=page.getByRole("button",{name:"Accept",exact:true});
+  await accept.first().click();
+  await accept.last().click();
+  const saved=page.waitForRequest(r=>r.url().endsWith("/rpc/save_brief"));
+  await page.getByText("Create draft · 2 accepted").click();
+  const req=await saved;
+  await expect(page.getByText("Preview for approval · v2")).toBeVisible({timeout:20000});
+  expect(requests.join("")).not.toContain("private@example.invalid");
+  expect(req.postData()).toContain("[EMAIL_1]");
+  // Replay the exact write, including its original expected revision.
+  if(process.env.LIVE_SIGNOFF_URL){
+    const retry=await page.request.post(req.url(),{headers:await req.allHeaders(),data:req.postData()!});
+    expect((await retry.json()).code).toBe("40001");
+  }
+  await page.getByText("Scope decisions · from v1").click();
+  await expect(page.getByText(/Changed · Accepted/)).toBeVisible();
+  await page.getByText("Preview for approval · v2").click();
+  await page.getByText("Create approval link").click();
+  await mobile.goto(await page.getByLabel("Private approval link").inputValue());
+  await expect(mobile.locator(".sealSheet")).toContainText("8 pages",{timeout:15000});
+  await expect(mobile.locator(".sealSheet")).toContainText("booking");
+  await expect(mobile.locator("body")).not.toContainText("maybe a blog");
+  await mobile.getByLabel("Approve version 2").check();
+  await mobile.getByLabel("Type your name").fill("Sample Client");
+  await mobile.getByRole("checkbox").check();
+  await mobile.getByText("Confirm approval").click();
+  await expect(mobile.getByText("Version 2 approved")).toBeVisible();
+  await expect(page.getByText("Approved version 2 is locked.")).toBeVisible({timeout:22000});
+  await expect(page.locator(".versions a")).toHaveCount(2);
 }
