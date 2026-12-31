@@ -3,6 +3,11 @@ if(process.env.TEST_HOSTED==="1")test("Q11 Q18 Q27 isolated mobile answers and o
   test.setTimeout(210000);
   page.setDefaultTimeout(18000);
   const client=await browser.newPage({viewport:{width:390,height:844}});
+  const marker="private7829";
+  let leaked=false;
+  client.on("request",request=>{
+    if([request.url(),request.postData(),JSON.stringify(request.headers())].join(" ").includes(marker))leaked=true;
+  });
   client.setDefaultTimeout(18000);
   const root=process.env.ANSWER_URL||"http://127.0.0.1:4199";
   await page.goto(root+"/app/new/");
@@ -36,14 +41,17 @@ if(process.env.TEST_HOSTED==="1")test("Q11 Q18 Q27 isolated mobile answers and o
       return link;
     }
     const link=await issue();
-    await client.getByLabel(/How many pages/).fill("soon");
+    await client.getByLabel(/How many pages/).fill("soon "+marker+"@example.invalid");
     await client.getByLabel("Not sure").last().check();
     await client.getByText("Preview masked answers").click();
+    await expect(client.getByLabel(/How many pages/)).toHaveValue("soon [EMAIL_1]");
     await client.getByText("Send answers once").click();
     await expect(client.getByText("Replies delivered")).toBeVisible({timeout:15000});
     await client.goto(link);
     await expect(client.getByText("Link unavailable")).toBeVisible({timeout:15000});
     await expect(page.getByText("Review client replies")).toBeVisible({timeout:30000});
+    await expect(page.getByText("Client · soon [EMAIL_1]")).toBeVisible();
+    expect(leaked).toBe(false);
     await expect(page.locator('.reply option[value=accept]')).toHaveCount(0);
     for(const select of await page.locator(".reply select").all())await select.selectOption("ask");
     await page.getByText("Apply review").click();
