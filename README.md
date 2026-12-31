@@ -3,7 +3,13 @@
 
 Turn a client message into a brief with source quotes, ask about open decisions, record agreement on a specific version and review subsequent changes.
 
-**Planning stage.** No running app yet. The first release focuses on website projects. No client account should be needed to answer or approve.
+**Foundation preview.** Try a synthetic request, inspect matched phrases and edit or copy the three outputs. The early English rules cover a limited set of website terms. They can miss details or misread intent. Use synthetic text and check every match. No data is saved, no hosted model is called and client links are not available yet.
+
+## Run locally
+
+Use Node 24 and npm. Run `npm ci`, then `npm run dev` and open http://localhost:3000. No keys or accounts are required. Leave NEXT_PUBLIC_BASE_PATH unset for local use.
+
+Check with `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, then `npm run test:e2e`. Local smoke tests use installed Chrome. CI installs Playwright Chromium. The production build emits static files under out/. Revisit static export before adding server routes in CP05.
 
 ## Start here
 1. Read the [current handoff](docs/STATUS.md) and open the first incomplete checkpoint.
