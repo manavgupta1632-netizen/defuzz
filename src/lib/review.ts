@@ -1,37 +1,80 @@
-type Rule = [string,RegExp,string];
-const rules: Rule[] = [
- ["Deliverable",/\b(?:websites?|sites?|web apps?|landing pages?)\b/i,"What should we deliver?"],
- ["Pages",/\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[ -]pages?\b/i,"How many pages do you need?"],
- ["Features",/\b(?:contact form|online booking|login|payments?|blog|shopping cart|checkout)\b/i,"Which features should be included?"],
- ["Timeline",/\b(?:launch|deliver|ready|finish)(?:ed)? (?:by|on) \d{1,2} (?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?: \d{4})?\b/i,"When should the project go live?"],
- ["Content",/\b(?:we|i|you|client)(?:['’]ll| will)? (?:provide|send|supply|write) (?:the )?(?:photos|text|copy|content)\b/i,"Who will provide the content?"],
- ["Acceptance",/\bdone when [^.!?\n]+/i,"What will count as finished?"],
- ["Design",/\b(?:modern|simple|clean|sleek)\b/i,"Can you share a design reference?"],
- ["Budget",/(?:₹|\$|£)\s?\d[\d,]*/,"What budget should we work within?"]
-];
-export function review(input:string){
- const items:{quote:string;start:number;category:string;unclear:boolean}[]=[];
- const questions:string[]=[];
- const missing:string[]=[];
- for (const [category,pattern,question] of rules){
-   const matches = [...input.matchAll(new RegExp(category==="Timeline" ? pattern.source+"|\\b(?:ASAP|quickly|soon|jaldi)\\b":pattern.source,"gi"))];
-   let open=!matches.length;
-   if(!matches.length) missing.push(category);
-   for (const m of matches) {
-     const before=input.slice(0,m.index).split(/[.!?\n]/).pop() || "";
-     const after=input.slice(m.index+m[0].length).split(/[.!?\n]/)[0];
-     const uncertain=/\b(maybe|perhaps|if possible|no|not|without|don['’]t|avoid|exclude|might|could|or|ignore|instead of)\b/i.test(before)
-       || /\b(not needed|isn't needed|optional|if possible|maybe|later|not required)\b/i.test(after)
-       || /^(ASAP|quickly|soon|jaldi)$/i.test(m[0]) || category==="Design"
-       || (matches.length>1 && ["Pages","Timeline","Budget"].includes(category));
-     items.push({quote:m[0],start:m.index,category,unclear:uncertain});
-     open ||= uncertain;
-   }
-   if(open) questions.push(question);
-   if(category==="Content" && matches.some(m=>/photos/i.test(m[0])) && !matches.some(m=>/text|copy|content/i.test(m[0]))){
-     missing.push("Copy owner");
-     questions.push("Who will write the website copy?");
-   }
- }
- return {items:items.sort((a,b)=>a.start-b.start), questions, missing};
+import {extract, type Candidate, type Decision} from "./brief/extract";
+
+type Gap=Decision|"Payment method"|"Page names"|"Copy owner"|"Complexity";
+type Language="en"|"hi";
+// Order is the tie breaker for equal weights. Ask about scope before styling.
+const prompts:Record<Gap,[number,string,string]>={
+  Deliverable:[15,"What should we deliver?","Kya banana hai?"],
+  Pages:[15,"How many pages do you need?","Kitne pages chahiye?"],
+  "Page names":[15,"Which pages should we include?","Kaun se pages chahiye?"],
+  Features:[15,"Which features should be included?","Kaun se features chahiye?"],
+  "Payment method":[15,"Which payment method should the site support?","Kaunsa payment method chahiye?"],
+  Complexity:[15,"What should stay simple with payments and accounts in scope?","Payments aur accounts ke saath kya simple rakhna hai?"],
+  Constraint:[15,"Which restrictions or exclusions should we follow?","Kaun si pabandiyan ya exclusions hain?"],
+  Timeline:[10,"What is the final launch date?","Final launch date kya hai?"],
+  Acceptance:[10,"What will count as finished?","Kaam kab complete maana jayega?"],
+  Content:[10,"Who will provide the content?","Content kaun dega?"],
+  "Copy owner":[10,"Who will write the website copy?","Website ka text kaun likhega?"],
+  Goal:[10,"What should this project achieve?","Project ka main goal kya hai?"],
+  Design:[10,"Can you share a design reference?","Koi design reference share kar sakte hain?"],
+  Budget:[10,"What budget should we work within?","Budget kitna hai?"],
+  Audience:[5,"Who is this for?","Yeh kiske liye hai?"],
+  Hosting:[5,"Who will manage hosting and upkeep?","Hosting aur maintenance kaun sambhalega?"],
+};
+const priority=(Object.keys(prompts) as Gap[]).sort((a,b)=>prompts[b][0]-prompts[a][0]);
+const core:Decision[]=["Deliverable","Goal","Audience","Pages","Features","Content","Design","Timeline","Budget","Acceptance","Hosting"];
+
+function key(item:Candidate){
+  const quote=item.quote.toLowerCase().replace(/\s+/g," ");
+  if(item.category==="Pages"){
+    const number=quote.split(/[ -]/)[0];
+    const word=["zero","one","two","three","four","five","six","seven","eight","nine","ten"].indexOf(number);
+    return number==="single"?"1":word>=0?String(word):number;
+  }
+  if(item.category==="Timeline") return quote.replace(/^(launch|deliver|deadline|go live|due|ready|live|finish|delivery)( is)?( by| on|:)? /,"");
+  return quote;
+}
+
+function classify(found:Candidate[]){
+  for(const category of ["Pages","Timeline","Budget"]){
+    const candidates=found.filter(i=>i.category===category);
+    if(new Set(candidates.map(key)).size>1){
+      for(const item of candidates) item.reason="Conflicting values. Confirm which one applies.";
+    }
+  }
+  for(const asset of ["photos","images","text","copy","content","logo","assets","hosting","domain","maintenance"]){
+    const claims=found.filter(i=>(i.category==="Content" || i.category==="Hosting") && i.quote.toLowerCase().includes(asset));
+    const owners=new Set(claims.map(i=>i.quote.toLowerCase().match(/^\w+/)?.[0]));
+    if(owners.size>1) for(const item of claims) item.reason="Conflicting owners. Confirm who is responsible.";
+  }
+  const excluded=new Set(found.filter(i=>i.category==="Constraint").map(i=>i.subject));
+  const conflicts=new Set(found.filter(i=>i.category==="Features" && excluded.has(i.subject)).map(i=>i.subject));
+  return found.map(item=>{
+    const reason=conflicts.has(item.subject)?"Requested and excluded. Confirm the intended scope.":item.reason;
+    return {...item,reason,unclear:!!reason,status:reason?"Unclear" as const:"Confirmed" as const};
+  });
+}
+
+export function review(input:string,language:Language="en"){
+  const items=classify(extract(input));
+  const gaps=new Set<Gap>(core.filter(category=>!items.some(i=>i.category===category)));
+  const open=new Set<Gap>(items.filter(i=>i.unclear).map(i=>i.category));
+  const confirmed=items.filter(i=>!i.unclear);
+  const has=(category:Decision,re:RegExp)=>confirmed.some(i=>i.category===category && re.test(i.quote));
+
+  if(has("Pages",/./) && !has("Pages",/:/)) gaps.add("Page names");
+  if(has("Content",/photos|images|logo|assets/i) && !has("Content",/text|content|copy/i)) gaps.add("Copy owner");
+  if(has("Features",/payment/i)){
+    if(!has("Features",/razorpay|stripe|paypal|upi/i)) gaps.add("Payment method");
+    if(has("Features",/accounts/i) && items.some(i=>i.category==="Design" && /simple/i.test(i.quote))) open.add("Complexity");
+  }
+  const questions=priority.filter(k=>open.has(k)||gaps.has(k)).map(k=>{
+    if(k==="Features" && open.has(k)){
+      const quotes=[...new Set(items.filter(i=>i.unclear && i.category===k).map(i=>i.quote))];
+      return language==="en"?"Should we include "+quotes.join(", ")+"?":quotes.join(", ")+" include karna hai?";
+    }
+    return prompts[k][language==="en"?1:2];
+  });
+  const checklist=[...new Set(confirmed.filter(i=>["Deliverable","Features","Pages"].includes(i.category)).map(i=>i.quote))];
+  return {items,questions,missing:[...gaps],checklist};
 }

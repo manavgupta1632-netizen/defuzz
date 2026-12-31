@@ -120,3 +120,7 @@ textarea{display:block;border:1px solid #b9a482;resize:vertical;width:100%;min-h
 .privacy .row:last-of-type{margin-top:16px}
 .local{justify-content:flex-start;margin-top:24px;font-size:12px}
 .local svg{flex:none}
+.reason{display:block;color:#705429;font-size:13px;margin-top:3px}
+.language{display:flex;gap:4px;margin-top:24px;border-bottom:1px solid var(--rule)}
+.language button{font-size:14px;cursor:pointer;padding:10px 14px;min-height:44px}
+.language button[aria-pressed=true]{color:var(--rust);font-weight:600;border-bottom:2px solid currentColor}

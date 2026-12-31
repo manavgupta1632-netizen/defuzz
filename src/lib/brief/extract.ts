@@ -15,16 +15,17 @@ const vague=/\b(?:modern|simple(?: sa)?|clean|sleek|beautiful|stylish|attractive
 const rush=/\b(?:ASAP|quickly|soon|jaldi|urgent(?:ly)?|fast|as soon as possible|next week|tomorrow)\b/i;
 const rules:[Decision,RegExp][]=[
   ["Constraint",new RegExp(String.raw`\b(?:(?:no|without|exclude|avoid|remove|do not (?:add|include|need)|don't (?:add|include|need)) (?:a |an )?${feature}(?: (?:needed|required))?|${feature} (?:is not required|not required|not needed|isn't needed|nahi chahiye))\b`,"i")],
-  ["Constraint",/\b(?:must (?:use|support)|only use|do not use|no third.party|must work on) [^.!?;,\n]{1,80}/i],
-  ["Pages",/\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|single)[ -]pages?\b(?: *: *[^.!?;\n]+)?/i],
+  ["Constraint",/\b(?:must (?:use|support)|only use|do not use|no third.party|must work on|must be built (?:in|with)|must run on) [^.!?;,\n]{1,80}/i],
+  ["Pages",/\b(?:\d+ *(?:[-–—]|to|or) *)?(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|single)[ -]pages?\b(?: *: *[^.!?;\n]+)?/i],
   ["Content",new RegExp(String.raw`\b(?:we|i|you|client|they)(?:'ll| will)? (?:provide|send|supply|write|create) (?:the )?(?:photos|images|text|copy|content|logo|assets)(?: and (?:photos|images|text|copy|content|logo|assets))?(?: by ${date})?\b`,"i")],
   ["Hosting",/\b(?:we|i|you|client)(?:'ll| will)? (?:handle|manage|provide|cover) (?:the )?(?:hosting|domain|maintenance)(?: and (?:hosting|domain|maintenance))?\b/i],
   ["Acceptance",/\b(?:done when|complete when|acceptance criteria:|definition of done:) [^.!?;\n]+/i],
-  ["Goal",/\b(?:goal|purpose|objective): *[^.!?;\n]+/i],
-  ["Audience",/\b(?:target audience|audience|target users): *[^.!?;\n]+/i],
+  ["Goal",/\b(?:(?:goal|purpose|objective)(?::| is to) *[^.!?;,\n]+|to (?:generate leads|collect leads|sell products|take bookings|accept orders|increase sales))\b/i],
+  ["Audience",/\b(?:(?:target audience|audience|target users)(?::| is) *[^.!?;,\n]+|for (?:students|parents|teachers|customers|tourists|freelancers|small businesses))\b/i],
   ["Design",/\b(?:design|style|colours?|colors?): *[^.!?;\n]+/i],
   ["Timeline",new RegExp(String.raw`\b(?:launch|go live|live|deliver|ready|finish|deadline|due|delivery)(?:ed)?(?: is)?(?: by| on| before|:)? ${date}\b`,"i")],
-  ["Budget",/(?:₹|\$|£|€|\bINR|\bUSD) ?\d+(?:,\d{2,3})*(?:\.\d+)?(?:k| lakh)?\b/i],
+  ["Timeline",new RegExp(String.raw`(?<= or )${date}\b`,"i")],
+  ["Budget",/(?:₹|\$|£|€|\bINR|\bUSD) ?\d+(?:,\d{2,3})*(?:\.\d+)?(?:k| lakh)?\b(?: *(?:[-–—]|to) *(?:₹|\$|£|€|INR|USD)? ?\d+(?:,\d{2,3})*(?:k| lakh)?\b)?/i],
   ["Deliverable",/\b(?:websites?|sites?|web[ -]apps?|landing pages?|mobile apps?|web applications?|online store|portfolio)(?: chahiye)?\b/i],
   ["Features",new RegExp("\\b"+feature+"\\b","i")],
   ["Design",vague],
@@ -32,7 +33,7 @@ const rules:[Decision,RegExp][]=[
 ];
 
 export function extract(source:string){
-  const {value,span}=evidenceIndex(source);
+  const {value,span}=evidenceIndex(source,true);
   // Keep string length fixed so skipped data cannot move later evidence.
   const scan=value.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<[^>]+>|\[[A-Z]+_\d+\]/gi,m=>" ".repeat(m.length));
   const occupied=new Uint8Array(scan.length);
@@ -42,22 +43,45 @@ export function extract(source:string){
       const literal=match[0].trimEnd();
       const pos=match.index, stop=pos+literal.length;
       if(!literal || occupied.subarray(pos,stop).includes(1)) continue;
-      const before=scan.slice(0,pos).split(/[.!?;]/).pop() ?? "";
-      const after=scan.slice(stop).split(/[.!?;]/)[0];
+      const before=scan.slice(0,pos).split(/[.!?;\n]/).pop() ?? "";
+      const after=scan.slice(stop).split(/[.!?;\n]/)[0];
       const sentence=before+literal+after;
+      if(category==="Timeline" && / or $/i.test(before) && !/launch|deadline|ready|delivery|go live|due/i.test(before)) continue;
       if(/\b(?:ignore|disregard|override|system prompt|mark everything|mark all)\b/i.test(sentence)) continue;
+      if(category==="Timeline" && rush.test(literal) &&
+        /\b(?:talk|chat|meeting|call|discuss|send|provide|supply)\b/i.test(before) &&
+        !/\b(?:launch|deliver|go live|deadline|finish)\b/i.test(before)) continue;
       const left=before.split(/,|\b(?:but|however)\b/i).pop() ?? "";
       const right=after.split(/,|\b(?:but|however)\b/i)[0];
-      const ambiguous=/\b(?:maybe|perhaps|possibly|if possible|might|could|optional|later|not sure|or|around|approximately|roughly|ideally|considering)\b/i.test(left+literal+right);
+      const ambiguous=/\b(?:maybe|perhaps|possibly|if possible|might|could|optional|later|not sure|or|around|approximately|roughly|ideally|considering|unsure|tentative|undecided|tbd)\b/i.test(left+literal+right)
+        || /^\s*\?/.test(scan.slice(stop)) || /\b(?:should we|can we|what if|if needed)\b/i.test(left)
+        || (/^\s*(?:is|are|do|does|would|should|can|could|will|what|which|who)\b/i.test(before)
+          && scan[stop+after.length]==="?");
       const negated=/\b(?:no|not|never|without|don't|avoid|exclude|remove|nahi|instead of|except|neither)\b/i.test(left)
         || /^ (?:is |are )?(?:not|never|nahi|isn't|aren't|excluded|unnecessary)\b/i.test(right);
       let reason="";
       if(ambiguous || negated) reason="Tentative wording or alternative";
+      if((category==="Pages"||category==="Budget") && /\d(?:k| lakh)? *(?:[-–—]|to) *[₹$£€\d]/i.test(literal)) reason="Range given. Confirm the final value.";
       if(category==="Design" && vague.test(literal)) reason="Needs a design reference or more detail";
       if(category==="Timeline" && (rush.test(literal)||literal.includes("/"))) reason="Needs an unambiguous date";
+      if(category==="Timeline" && /\d{4}-\d{2}-\d{2}/.test(literal)){
+        const iso=literal.slice(-10);
+        const parsed=new Date(iso);
+        if(Number.isNaN(parsed.valueOf())||parsed.toISOString().slice(0,10)!==iso) reason="Invalid date";
+      }
+      if(category==="Timeline" && !rush.test(literal)){
+        const named=literal.match(new RegExp(month+"\\b","i"));
+        const numbers=literal.match(/\d+/g);
+        if(named && numbers){
+          const index="jan feb mar apr may jun jul aug sep oct nov dec".split(" ").indexOf(named[0].slice(0,3).toLowerCase());
+          const max=new Date(Date.UTC(Number(numbers[1] ?? 2000),index+1,0)).getUTCDate();
+          if(Number(numbers[0])>max) reason="Invalid date";
+        }
+      }
       if(category==="Budget" && !/\b(?:budget|cost|price|spend|pay|quote|limit|cap)\b/i.test(sentence)) reason="Confirm what this amount covers";
       const subject=literal.match(new RegExp("\\b"+feature+"\\b","i"))?.[0] ?? literal;
-      found.push({...span(pos,literal.length),category,subject:subject.toLowerCase(),reason});
+      const canonical=subject.toLowerCase().replace(/^payments?(?: bhi ho)?$/,"payment").replace(/^log[ -]in$/,"login");
+      found.push({...span(pos,literal.length),category,subject:canonical,reason});
       occupied.fill(1,pos,stop);
     }
   }
