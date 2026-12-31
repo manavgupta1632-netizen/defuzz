@@ -103,4 +103,4 @@ Physical device gate — use a synthetic cloud project. Open History & questions
 
 ### Q19 production rerun
 
-In PowerShell set  to the quoted production origin without a trailing slash in a fresh shell with TEST_SIGNOFF unset. Run npm.cmd run test:e2e -- tests/e2e/signoff.spec.ts. This creates anonymous sessions and deletes the synthetic project during cleanup. Run node --env-file=.env.local tests/hosted-signoff.mjs separately for the concurrency check.
+In PowerShell set $env:LIVE_SIGNOFF_URL to the quoted production origin without a trailing slash in a fresh shell with TEST_SIGNOFF unset. Run npm.cmd run test:e2e -- tests/e2e/signoff.spec.ts. This creates anonymous sessions and deletes the synthetic project during cleanup. Run node --env-file=.env.local tests/hosted-signoff.mjs separately for the concurrency check.
