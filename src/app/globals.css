@@ -109,3 +109,14 @@ textarea{display:block;border:1px solid #b9a482;resize:vertical;width:100%;min-h
   .desk h1{font-size:42px}footer{font-size:10px}.desk{padding:20px}.row{gap:12px}.hero .row{align-items:flex-start;flex-direction:column;gap:5px}.titlepage .action{padding:0 10px}.example .folio{left:17%}
 }
 @media(prefers-reduced-motion:reduce){.turn{animation:none}.button{transition:none}}
+.limit,.local,.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#685339}
+.limit{margin:-10px 0 18px}
+.limit span:last-child{flex:none}
+.limit [role=alert],.notice{color:#963914}
+.notice{font-size:14px}
+.privacy h1{font-size:clamp(36px,5vw,50px)}
+.privacy .tools{border-top:1px solid var(--rule);padding:6px 0}
+.privacy .raw{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-left:2px solid var(--rust);background:#fff6}
+.privacy .row:last-of-type{margin-top:16px}
+.local{justify-content:flex-start;margin-top:24px;font-size:12px}
+.local svg{flex:none}

@@ -42,3 +42,11 @@ For usability, observe 3–5 people paste, correct and send unaided. Record comp
 ## Demo rehearsal
 
 Paste a synthetic Hinglish message with a fake phone number → preview mask → click five pages → show missing budget → answer on phone → review score change → approve exact version → paste “Also add online booking” → compare and fork draft → reopen original. Have a clearly marked stored sample ready. Explain what quote checks cannot prove and why a forwarded link does not establish identity.
+
+## CP02 verification scope
+
+Use synthetic identifiers only. Run npm test and npm run test:e2e against a fresh build. Set PRIVACY_TEST_URL to the full deployed /app/new/ URL to rerun tests/e2e/privacy.spec.ts on the release. The browser suite checks request URLs, headers, post data, outgoing WebSocket frames, console messages, page errors, cookies, local storage, session storage and IndexedDB for synthetic markers. It also compares the review text to the approved preview, checks return navigation and reload, and exercises both length limits without silent truncation.
+
+These observations cover the current guest editor. They cannot establish that every identifier in arbitrary text will be caught. Manual masks apply to exact case-sensitive matches. Offsets apply to each masking pass, with the edited copy as its own source. Detected number categories are heuristic and long numeric references may be overmasked.
+
+Repeat Q08 with actual payloads, backend logs, stored records and deletion when persistence or provider calls arrive. Repeat for answers, change messages and notes in CP06–08. Test Q10 provider timeouts, quota, retry and duplicate writes when those operations exist. These paths are unavailable in the static guest app.
