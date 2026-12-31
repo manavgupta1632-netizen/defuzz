@@ -1,8 +1,7 @@
 "use client";
 
 import {useEffect,useState} from "react";
-import QuestionLinks from "@/components/QuestionLinks";
-import {load,address,base} from "@/lib/db/projects";
+import {load,base} from "@/lib/db/projects";
 import {Review} from "@/components/Editor";
 
 type Data=Awaited<ReturnType<typeof load>>;
@@ -26,14 +25,9 @@ export default function Saved(){
   if(!data || !selected) return <p role="status">Opening your brief…</p>;
   const historical=data.revision!==revision || selected.state==="approved";
   return <div className="savedPage">
-    <details className="versions">
-      <summary>{selected.snapshot.title} · Version {revision} · Version history</summary>
-      {data.versions.map(v=><a className="action" key={v.revision} href={address(data,v.revision)}>
-        Version {v.revision} · {v.state} · {new Date(v.created).toLocaleString()}
-      </a>)}
-    </details>
-    {historical && <p>Viewing a snapshot. Saving your edits creates a separate brief.</p>}
-    {!historical && data.kind==="cloud" && <QuestionLinks snapshot={selected.snapshot} project={data} title={data.title}/>}
-    <Review text={selected.snapshot.text} original={null} initial={{project:data,snapshot:selected.snapshot,historical}}/>
+    <Review text={selected.snapshot.text} original={null} initial={{
+      project:{id:data.id,kind:data.kind,owner:data.owner,revision:data.revision},
+      snapshot:selected.snapshot,historical,revision,versions:data.versions
+    }}/>
   </div>;
 }

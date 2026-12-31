@@ -1,18 +1,19 @@
 import {useRef,useState} from "react";
 import {Bookmark} from "lucide-react";
-import {address,save,unavailable,type Project,type Snapshot,type StorageKind} from "@/lib/db/projects";
+import {address,save,unavailable,type Project,type Snapshot,type StorageKind,type Version} from "@/lib/db/projects";
 
 export const configured=!!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-export type Loaded={project:Project;snapshot:Snapshot;historical:boolean};
+export type Loaded={project:Project;snapshot:Snapshot;historical:boolean;revision:number;versions:Version[]};
 
-export default function SaveBrief({initial,content}:{initial?:Loaded;content:Omit<Snapshot,"title">}){
-  const [project,setProject]=useState(initial?.historical?undefined:initial?.project);
+export default function SaveBrief({initial,content,onSaved}:{initial?:Loaded;content:Omit<Snapshot,"title">;onSaved:(record:Loaded)=>void}){
+  const project=initial?.historical?undefined:initial?.project;
   const [title,setTitle]=useState(initial?.snapshot.title??"");
   const [storage,choose]=useState<StorageKind>(initial?.project.kind??"local");
   const [separate,copy]=useState(false);
   const [message,notify]=useState("");
   const [busy,wait]=useState(false);
   const dialog=useRef<HTMLDialogElement>(null);
+  const pendingCloudId=useRef<string|null>(null);
   const saving=separate?undefined:project;
   const location=saving?.kind??storage;
 
@@ -20,8 +21,15 @@ export default function SaveBrief({initial,content}:{initial?:Loaded;content:Omi
     if(busy) return;
     wait(true);
     try{
-      const next=await save(saving??{id:crypto.randomUUID(),kind:location,revision:0},{...content,title});
-      setProject(next);
+      const snapshot={...content,title:title.trim()};
+      // A dropped response may hide a committed insert. Retry that ID only.
+      const target=saving??{id:location==="cloud"?(pendingCloudId.current??=crypto.randomUUID()):crypto.randomUUID(),kind:location,revision:0};
+      const next=await save(target,snapshot);
+      if(!saving&&location==="cloud")pendingCloudId.current=null;
+      const version={revision:next.revision,created:new Date().toISOString(),state:"draft",snapshot};
+      onSaved({project:next,snapshot,historical:false,revision:next.revision,
+        versions:[version,...(saving?initial?.versions??[]:[])]});
+      choose(next.kind);
       window.history.replaceState(window.history.state,"",address(next));
       notify("");
       dialog.current?.close();
@@ -31,10 +39,13 @@ export default function SaveBrief({initial,content}:{initial?:Loaded;content:Omi
   }
 
   return <>
-    <button className="action saveButton" onClick={()=>{copy(false);notify("");dialog.current?.showModal()}}>
+    <button className="action saveButton" onClick={()=>{copy(false);notify("");if(initial)setTitle(initial.snapshot.title);dialog.current?.showModal()}}>
       <Bookmark size={16}/>{project?"Save v"+(project.revision+1):"Save brief"}
     </button>
-    {project && <a className="version" href={address(project)}>Saved v{project.revision} · History{project.kind==="cloud"?" & questions":""}</a>}
+    {project && <button className="action version" onClick={()=>{
+      const historyPanel=document.querySelector<HTMLDetailsElement>("details.versions");
+      if(historyPanel){historyPanel.open=true;historyPanel.querySelector("summary")?.focus();historyPanel.scrollIntoView({block:"center"})}
+    }}>Saved v{project.revision} · History{project.kind==="cloud"?" & questions":""}</button>}
     <dialog ref={dialog} className="saveDialog" aria-label="Save a brief" onCancel={event=>{if(busy)event.preventDefault()}}>
       <form onSubmit={e=>{e.preventDefault();void submit()}}>
         <p className="label">My briefs</p>

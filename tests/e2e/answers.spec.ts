@@ -22,11 +22,26 @@ if(process.env.TEST_HOSTED==="1")test("Q11 Q18 Q27 isolated mobile answers and o
   await page.getByRole("button",{name:"Save brief"}).click();
   await page.getByLabel("Brief title").fill("Synthetic CP06");
   await page.getByRole("combobox",{name:"Storage"}).selectOption("cloud");
+  // Commit the first request, then simulate losing the response on the network.
+  const ids:string[]=[];
+  await page.route("**/rpc/save_brief*",async route=>{
+    ids.push(route.request().postDataJSON().p_id);
+    if(ids.length!==1)return route.continue();
+    const response=await route.fetch();
+    if(!response.ok())return route.fulfill({response});
+    await route.abort("connectionreset");
+  });
   await page.getByText("Save to cloud").click();
-  await expect(page.getByText("Saved v1 · History")).toBeVisible({timeout:25000});
   try{
-    await page.reload();
-    await page.getByText(/Send questions/).click();
+    await expect(page.getByText(/Storage unavailable/)).toBeVisible({timeout:25000});
+    await page.getByText("Save to cloud").click();
+    await expect(page.getByText("Saved v1 · History")).toBeVisible({timeout:25000});
+    expect(ids).toEqual([ids[0],ids[0]]);
+    await expect(page.getByText("Send questions · saved v1")).toBeVisible({timeout:15000});
+    await page.getByRole("button",{name:"Save v2",exact:true}).click();
+    await page.getByText("Save to cloud").click();
+    await page.getByText("Send questions · saved v2").click();
+    await expect(page.getByText("Send questions · saved v1")).toHaveCount(0);
     const checks=page.locator(".mail input[type=checkbox]");
     await checks.nth(0).check();
     await checks.nth(1).check();
@@ -75,8 +90,13 @@ if(process.env.TEST_HOSTED==="1")test("Q11 Q18 Q27 isolated mobile answers and o
   }finally{
     await client.close();
     await page.goto(root+"/app/");
-    page.once("dialog",d=>d.accept());
-    await page.getByRole("button",{name:"Delete Synthetic CP06"}).click();
+    for(const id of new Set(ids)){
+      const row=page.locator(".bookRow").filter({has:page.locator('a[href*="id='+id+'"]')});
+      await expect(row).toHaveCount(1,{timeout:15000});
+      page.once("dialog",d=>d.accept());
+      await row.getByRole("button",{name:"Delete Synthetic CP06"}).click();
+      await expect(row).toHaveCount(0);
+    }
     await expect(page.getByText("Your shelf is empty")).toBeVisible({timeout:15000});
   }
 });

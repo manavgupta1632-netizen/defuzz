@@ -7,7 +7,11 @@ import { review } from "@/lib/review";
 import { documentSections, empty, generate, markdown, type Correction, type Draft, type Field } from "@/lib/brief/workspace";
 import Evidence,{PointEditor} from "./Evidence";
 import SaveBrief,{type Loaded} from "./SaveBrief";
+import dynamic from "next/dynamic";
+import {address} from "@/lib/db/projects";
 import PrivacyPreview from "./PrivacyPreview";
+
+const QuestionLinks=dynamic(()=>import("./QuestionLinks"));
 
 function CopyControl({name,value}:{name:string;value:string}){
   const [message,setMessage]=useState("");
@@ -35,6 +39,7 @@ export default function Editor({isSample=false}:{isSample?:boolean}){
 }
 
 export function Review({text,back,original,initial}:{text:string;back?:()=>void;original:React.ReactNode;initial?:Loaded}){
+  const [record,setRecord]=useState(initial);
   const items=useMemo(()=>initial?.snapshot.items??review(text).items,[initial,text]);
   const [language,setLanguage]=useState<"en"|"hi">(initial?.snapshot.language??"en");
   const [history,setHistory]=useState<Draft[]>([initial?.snapshot.draft??empty]);
@@ -46,6 +51,7 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
       ? {...current,outputs:saved.outputs,pending:saved.pending}:current;
   },[items,draft.changes,initial]);
   const [expanded,expand]=useState(initial?.snapshot.expanded??false);
+  const dirty=record && (record.snapshot.draft!==draft || record.snapshot.language!==language || record.snapshot.expanded!==expanded);
   const more=language==="en"?"enMore":"hiMore";
   const hasMore=!!generated.outputs[more] || !!draft.edits[more];
   const sections=documentSections(draft,generated.outputs,language,expanded);
@@ -85,11 +91,28 @@ export function Review({text,back,original,initial}:{text:string;back?:()=>void;
 
   return <>
     <div className="workspace">
+      {record && <>
+        <details className="versions" key={record.project.id}>
+          <summary>{record.snapshot.title} · Version {record.revision} · Version history</summary>
+          {record.versions.map(v=><a className="action" key={v.revision} href={address(record.project,v.revision)}
+            onClick={event=>{
+              if(dirty && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+                !confirm("Open the saved version and discard unsaved changes?"))event.preventDefault();
+            }}>
+            Version {v.revision} · {v.state} · {new Date(v.created).toLocaleString()}
+          </a>)}
+        </details>
+        {record.historical && <p>Viewing a snapshot. Saving your edits creates a separate brief.</p>}
+        {!record.historical && record.project.kind==="cloud" &&
+          <QuestionLinks key={record.project.id+":"+record.revision} snapshot={record.snapshot}
+            project={record.project} title={record.snapshot.title}/>}
+      </>}
       <nav className="toolbar" aria-label="Draft actions">
         <button className="action" disabled={history.length===1} onClick={()=>setHistory(list=>list.slice(0,-1))}><Undo2 size={16}/>Undo</button>
         <button className="action" onClick={download}><Download size={16}/>Markdown</button>
         <button className="action" onClick={()=>window.print()}><Printer size={16}/>Print / PDF</button>
-        <SaveBrief initial={initial} content={{text,items,draft,language,expanded,outputs:generated.outputs,pending:generated.pending,responses:initial?.snapshot.responses}}/>
+        {dirty && <span role="status" className="notice">Unsaved changes</span>}
+        <SaveBrief initial={record} onSaved={setRecord} content={{text,items,draft,language,expanded,outputs:generated.outputs,pending:generated.pending,responses:initial?.snapshot.responses}}/>
       </nav>
       <div className="spread binding">
         <section className="desk">

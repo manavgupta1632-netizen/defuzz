@@ -1,5 +1,5 @@
 import {createClient} from "@supabase/supabase-js";
-import {base,conflict,unavailable,type Project,type ShelfEntry,type Snapshot} from "./projects";
+import {base,conflict,unavailable,validated,type Project,type ShelfEntry,type Snapshot} from "./projects";
 
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -63,6 +63,11 @@ export function projected(snapshot:Snapshot){
     });
   return {...snapshot,questions};
 }
+// JSONB reorders keys, including the free-form correction map.
+function canonical(snapshot:Snapshot){
+  return JSON.stringify(snapshot,(_,v)=>v && typeof v==="object" && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+}
 async function write(project:Project,snapshot?:Snapshot){
   const user=await account(project.revision===0);
   if(!user || (project.owner && project.owner!==user.id)) throw new Error("The active account changed. Reopen the project.");
@@ -70,6 +75,15 @@ async function write(project:Project,snapshot?:Snapshot){
     p_id:project.id,p_revision:project.revision,p_owner:user.id,...(snapshot?{p_snapshot:projected(snapshot)}:{})
   });
   if(error?.message==="Review pending replies first") throw new Error("Review pending replies first. Save a separate copy to keep your edits.");
+  if(error?.code==="40001" && snapshot && project.revision===0){
+    const stored=await cloudLoad(project);
+    const version=stored.versions[0];
+    if(stored.owner===user.id && stored.revision===1 && version.state==="draft" &&
+      canonical(validated(version.snapshot))===canonical(snapshot)){
+      return {...project,revision:1,owner:user.id};
+    }
+    throw new Error("The earlier save exists with different content. Check My briefs before continuing.");
+  }
   if(error) throw new Error(error.code==="40001"?conflict:unavailable);
   return {...project,revision:Number(data),owner:user.id};
 }
