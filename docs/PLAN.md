@@ -61,7 +61,7 @@ C + A · 8%
 **Exit gate** — Pass Q12 and Q17. Reapply migrations on a clean database. Reload preserves masked evidence. Stale writes fail without overwriting data.
 
 - [x] **CP05.1** `feat: migrate project schema` — Implement SPEC tables, constraints, indexes and owner policies. Test with two users and anonymous sessions.
-- [ ] **CP05.2** `feat: connect account and bookshelf` — Require explicit save consent (Q25), add guest flow, Google account linking, project list, open, save, resume and confirmed deletion. Avoid orphaning guest work.
+- [x] **CP05.2** `feat: connect account and bookshelf` — Require explicit save consent (Q25), add guest flow, Google account linking, project list, open, save, resume and confirmed deletion. Avoid orphaning guest work.
 - [x] **CP05.3** `feat: enforce snapshot lifecycle` — Implement transactional saves, revision conflicts, version history, link invalidation and immutable approved baselines.
 
 ## CP06 Collect and apply client answers

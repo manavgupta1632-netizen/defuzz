@@ -1,6 +1,6 @@
 # Handoff
 
-**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP05.2 production redirect configuration and linked-account return check, in parallel with CP00.2–3 evidence and proposal reconciliation. Lead to verify official group filing instructions before submission. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
+**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP06.1 scoped question links, in parallel with CP00.2–3 evidence and proposal reconciliation. Lead to verify official group filing instructions before submission. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
 
 [Commit checklist](PLAN.md) · [Tests](QA.md) · [Decisions](RECORDS.md)
 
@@ -11,7 +11,7 @@
 | CP02 | Protect input before transmission | Passed for guest editor | [CI 6659f4a](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52952018722) and [live privacy preview](https://defuzz-blue.vercel.app/app/new/) | 31 Dec 2026 |
 | CP03 | Extract and verify requirements | Passed for local rules | [Clean CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52955137770) and [QA results](QA.md) | 31 Dec 2026 |
 | CP04 | Finish the standalone review flow | Passed | [Clean CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52958913670) and [live sample](https://defuzz-blue.vercel.app/app/sample/) | 31 Dec 2026 |
-| CP05 | Persist projects and version history | In progress | b81539b, c486236, 9160483 | Q12 passed. Q17 guest ownership preserved. Production redirect pending |
+| CP05 | Persist projects and version history | Passed | b81539b, c486236, 9160483 | Q12 passed. Q12 and Q17 verified |
 | CP06 | Collect and apply client answers | Pending | — | — |
 | CP07 | Lock client-approved versions | Pending | — | — |
 | CP08 | Compare new work to approved scope | Pending | — | — |
@@ -41,3 +41,5 @@ Use Ready → In progress → Review → Passed, or Blocked / Deferred with reas
 - CP05 follow-up — matched both migration filenames to hosted history. Signed-out REST requests to projects, brief_versions, messages and share_links returned 401. Anonymous and Google sign-in still disabled.
 - CP05 hosted follow-up — Vercel cloud build live. Build, lint, typecheck, 65 unit tests, hosted Q12 API checks and 6 live Playwright tests passed. Guest reload, privacy, isolation, stale writes, deletion and Google authorization handoff verified. Actual Google consent and return remain pending. Keep issue #6 open.
 - CP05 follow-up — CI passed on ab8bd6f. Google linking retained the original guest project. Supabase sent both returns to localhost and no code exchange completed. Set the Auth Site URL and allowed redirect to https://defuzz-blue.vercel.app/app/ and verify fresh Google sign-in reopens the same project. Keep CP06 pending.
+- CP05 redirect retest — Supabase accepted the exact production /app/ destination. Fresh session check recorded below. [CI for 81ba413](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52990237193) passed.
+- CP05 — production return, fresh Google sign-in, successful shelf read and continued ownership of the original guest project verified. Opening a specific version after sign-in was not observed in this check. Separate browser tests verify version reload and stale saves.
