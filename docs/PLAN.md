@@ -102,9 +102,9 @@ D + B · 10% · F13 F14
 
 **Exit gate** — Pass Q07 and Q21. Run end to end with fake provider and separately with synthetic live input. Record model and observed failures.
 
-- [ ] **CP09.1** `feat: explain readiness` — Implement weighted applicable decisions, overrides, progress count, open blockers and recalculation after edits and answers.
-- [ ] **CP09.2** `feat: support mixed-language requests` — Preserve Roman Hindi evidence, produce English brief and English or Hinglish questions. Test negation and uncertainty.
-- [ ] **CP09.3** `test: verify full demo journey` — Add synthetic sample with masked contact, mobile response, changed score, approval and later scope addition. Clearly label offline fixtures.
+- [x] **CP09.1** `feat: explain readiness` — Implement weighted applicable decisions, overrides, progress count, open blockers and recalculation after edits and answers.
+- [x] **CP09.2** `feat: support mixed-language requests` — Preserve Roman Hindi evidence, produce English brief and English or Hinglish questions. Test negation and uncertainty.
+- [x] **CP09.3** `test: verify full demo journey` — Add synthetic sample with masked contact, mobile response, changed score, approval and later scope addition. Clearly label offline fixtures.
 
 ## CP10 Harden and validate the build
 

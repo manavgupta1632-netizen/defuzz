@@ -1,6 +1,6 @@
 # Handoff
 
-**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP09 readiness and Hinglish (pending). Submission materials paused at user request. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
+**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP10 remaining hardening and validation. Submission materials paused at user request. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
 
 [Commit checklist](PLAN.md) · [Tests](QA.md) · [Decisions](RECORDS.md)
 
@@ -15,7 +15,7 @@
 | CP06 | Collect and apply client answers | Passed | 3d9b82d, 693a1b5, b962955 | [CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52994666042) and physical phone test confirmed |
 | CP07 | Lock client-approved versions | Passed | 6d98a38, 2cb2046, bfcdf2f | Q19 local and live, 1 Jan 2027 |
 | CP08 | Compare new work to approved scope | Passed | [CI 31b30be](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/53024403874) | Q13–15 and Q20, 1 Jan 2027 |
-| CP09 | Measure readiness and support Hinglish | Pending | — | — |
+| CP09 | Measure readiness and support Hinglish | Passed | [CI 51a06ec](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/53026800642) | Q07 and Q21, 1 Jan 2027 |
 | CP10 | Harden and validate the build | In progress | [Results](ROUND2-VALIDATION.md) · [CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52996576121) | Independent testing pending |
 | CP11 | Rehearse and submit | Pending | — | — |
 | CP12 | Optional project graph | Optional | — | — |
@@ -58,3 +58,7 @@ Use Ready → In progress → Review → Passed, or Blocked / Deferred with reas
 ## CP08 verified on 1 Jan 2027
 
 Commits aad80ab, 58c2540, e8a3ebc and 31b30be. Initial browser runs exposed duplicate React keys on the approval and question panels and a test replay header error. Both fixed. Lint, types, 80 unit tests, build and 20 browser tests passed. Production dpl_CQpo1zPQYuTgVfP7RmuK9Yd3Nqk8 passed a separate two-profile rerun with a 375px simulated client. Confirmed masked source, individual rejection, two accepted proposals in one draft, stale replay conflict, fresh v2 approval and intact original after v3. Zero Q19 synthetic projects left. Anonymous test accounts may remain.
+
+## CP09 verified on 1 Jan 2027
+
+073a61e, 45ee254, 3ab8080 and 51a06ec. Fixed a missing memo dependency and a shelf test targeting both expandable headings. Lint, types, 91 unit tests, build and 22 isolated browser tests passed. The fake provider checked masked evidence alongside the offline PGlite journey. Production dpl_A3idtGLB4MdPokpLszMPEfgRmcag passed the synthetic demo with local deterministic rules (no AI model), Supabase and a simulated 375px client. Budget acceptance raised 0% to 10%, then approval, adding booking and reopening the original passed. Zero remaining Q21 synthetic projects. See QA for reproduction and language limitations.

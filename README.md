@@ -5,6 +5,12 @@ Turn a client message into a brief with source quotes, ask about open decisions,
 
 [**Open the live preview**](https://defuzz-blue.vercel.app) · [Try a sample](https://defuzz-blue.vercel.app/app/sample/) Try a synthetic request, choose **Check privacy**, edit the masked copy and select any additional names or addresses to mask. Choose **Review request** after checking the copy. If new identifiers are detected, confirm the revised preview again. Inspect matched phrases and edit or copy the three outputs. Local rules cover common English website requests and selected Roman Hindi phrases. Conflicts stay open, exclusions stay off the checklist and clarification questions are available in English or Hinglish. They can miss details or misread intent. Use synthetic text and check every match. Choose Save brief to keep the reviewed copy and edits in this browser profile. My briefs opens history and deletion. On the hosted app, choose Supabase cloud to save as a guest. Link Google before clearing browser data to retain guest access across devices. Browser copies stay on the device. No hosted model is called. For a cloud brief, open History & questions, expand Send questions and choose up to ten questions. Copy the one-time link before leaving. Anyone with the link can reply within seven days. Return to the saved brief to review, reject or ask again. Use synthetic content during testing.
 
+## Check readiness
+
+From **Open a new brief**, choose **Try Hinglish sample** for a synthetic example. Check the masked phone number, then review the source for “5 pages”. Expand **Brief readiness** to see each open decision and its weight. Page names and payment method still need answers. Use N/A only when a category genuinely does not apply.
+
+The percentage tracks structured decisions. Edit a point or accept a client reply to update it. Free-form output edits and follow-up wording do not change structured evidence. The score cannot verify correctness or take the place of approval. Local rules recognize selected Roman Hindi phrases, so check translations and negations against the original quotes.
+
 ## Review a follow-up
 
 Open an approved cloud version in My briefs and choose **Compare a follow-up**. Check privacy, then compare the masked copy against that version’s brief and checklist. Try “Eight instead of five, remove payments, add booking, maybe a blog” with an approved five-page site that includes payments.

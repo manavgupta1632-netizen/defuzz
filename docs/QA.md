@@ -43,6 +43,16 @@ For usability, observe 3–5 people paste, correct and send unaided. Record comp
 
 Paste a synthetic Hinglish message with a fake phone number → preview mask → click five pages → show missing budget → answer on phone → review score change → approve exact version → paste “Also add online booking” → compare and fork draft → reopen original. Have a clearly marked stored sample ready. Explain what quote checks cannot prove and why a forwarded link does not establish identity.
 
+## CP09 reproduction
+
+Q21 uses a website, two named pages and a contact form. Confirm 30% (2/10), exclude budget for 33% (2/9), save and reload. Exclude all for N/A, undo and check the last category returns. Changing contact form to Unclear costs 15 points. Adding payments without a method earns no feature credit.
+
+Q07 uses the offline Hinglish sample in the new editor. The original phone number is synthetic. Only the preview reaches the optional fake provider in the isolated browser test. The adapter verifies “5 pages” and keeps the suggestion unconfirmed. The editor uses deterministic local rules in both runs. No hosted language model or external inference key is used.
+
+For the isolated run use the same test-only build variables as CI and TEST_SIGNOFF=1 with Playwright. For hosted verification use a fresh PowerShell session, set $env:LIVE_DEMO_URL to the production origin with no trailing slash and run npm.cmd run test:e2e -- tests/e2e/readiness.spec.ts. The two profiles exercise masked input, source selection, a single Hinglish budget question, a mobile-width reply, 0% before review, 10% after acceptance, v2 approval, a booking addition and reopening the original. Cleanup removes the synthetic project. Anonymous test identities can remain.
+
+Limitations include short-range negation, selected transliterations and English templates for supported phrases only. Source quotes, checklist evidence and hand-edited text can retain their original language. The score follows structured decisions, not independent changes to output wording.
+
 ## CP02 verification scope
 
 Use synthetic identifiers only. Run npm test and npm run test:e2e against a fresh build. Set PRIVACY_TEST_URL to the full deployed /app/new/ URL to rerun tests/e2e/privacy.spec.ts on the release. The browser suite checks request URLs, headers, post data, outgoing WebSocket frames, console messages, page errors, cookies, local storage, session storage and IndexedDB for synthetic markers. It also compares the review text to the approved preview, checks return navigation and reload, and exercises both length limits without silent truncation.
