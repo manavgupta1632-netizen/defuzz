@@ -1,6 +1,6 @@
 # Handoff
 
-**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP07 hosted migration and sign-off verification. Submission materials paused at user request. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
+**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP08 scope comparison (pending). Submission materials paused at user request. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
 
 [Commit checklist](PLAN.md) · [Tests](QA.md) · [Decisions](RECORDS.md)
 
@@ -13,7 +13,7 @@
 | CP04 | Finish the standalone review flow | Passed | [Clean CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52958913670) and [live sample](https://defuzz-blue.vercel.app/app/sample/) | 31 Dec 2026 |
 | CP05 | Persist projects and version history | Passed | b81539b, c486236, 9160483 | Q12 and Q17 verified |
 | CP06 | Collect and apply client answers | Passed | 3d9b82d, 693a1b5, b962955 | [CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52994666042) and physical phone test confirmed |
-| CP07 | Lock client-approved versions | In review | 6d98a38, 2cb2046, bfcdf2f | Q19 local pass, hosted pending |
+| CP07 | Lock client-approved versions | Passed | 6d98a38, 2cb2046, bfcdf2f | Q19 local and live, 1 Jan 2027 |
 | CP08 | Compare new work to approved scope | Pending | — | — |
 | CP09 | Measure readiness and support Hinglish | Pending | — | — |
 | CP10 | Harden and validate the build | In progress | [Results](ROUND2-VALIDATION.md) · [CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52996576121) | Independent testing pending |
@@ -50,3 +50,7 @@ Use Ready → In progress → Review → Passed, or Blocked / Deferred with reas
 - CP10 engineering — fb879fe deployed. Version history and cloud questions follow new saves immediately. A first cloud insert retries with the same ID in the open editor and verifies owner and snapshot on conflict. [CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/53012727481), 66 unit tests, 19 default browser checks, four configured checks and two production reruns passed. The pre-fix reproduction left two synthetic briefs under an isolated guest. Cleanup now targets each test ID. No user data was targeted.
 - CP07 — 67 unit and 20 browser checks passed. PostgreSQL verified concurrent submissions under row contention. Production probe stopped at PGRST202 for read_signoff. No hosted migration applied or CP07 deployment made. Run the hosted Q19 check in QA.md after migration. CP08 remains pending.
 - CP07 implementation commits 6d98a38, 2cb2046 and bfcdf2f passed [Linux CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/53014688099). Windows PostgreSQL race passed with both sessions blocked on the project lock. Hosted Q19 is still required.
+
+## CP07 verified on 1 Jan 2027
+
+[Implementation CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/53014688099), 67 unit checks and 20 browser checks passed. Hosted Q19 produced one winner under concurrent approval. Vercel deployment dpl_BSLSg8BzWRuxvhfACq7Gkyo9h1No passed live Q19 in two browser profiles including a simulated 375px client. Verified locked v1 after saving v2 and zero remaining Q19 test projects.

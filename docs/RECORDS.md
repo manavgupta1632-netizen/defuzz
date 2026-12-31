@@ -52,3 +52,5 @@ CP06 — The static deployment uses /c/#<secret> and Supabase RPCs for question 
 - CP10 — 09c5f23 adds retry for an interrupted client read and requires a new preview after editing. See [Round 2 validation](ROUND2-VALIDATION.md) for scope, remaining checks and proposed improvements. No independent usability sessions reported.
 
 CP07 — The user requested implementation before the original Round 3 window. Preserve commit dates. The approval view shows saved title, version, edited brief, checklist and pending decision labels. Raw requests, draft questions and edit history stay private. Anyone holding the link may respond once. A typed name records the stated identity only. Change requests reopen the draft. A new save invalidates active links and retains the approved parent.
+
+CP07 shipped 1 Jan 2027. A typed name records a decision without verifying identity. Later edits fork a draft and preserve the approved snapshot.

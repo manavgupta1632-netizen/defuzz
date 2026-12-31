@@ -100,3 +100,7 @@ Physical device gate — use a synthetic cloud project. Open History & questions
 - CI uses cp07.invalid and TEST_SIGNOFF=1. Two browser profiles use PGlite and stub HTTP and authentication. A 375px client checks revocation, requests changes with a masked note, approves a new link and attempts reuse. The owner forks a draft and verifies the original. Never deploy a fixture build.
 - Windows race test — run `npm install --prefix private/pg-test --no-save --ignore-scripts @embedded-postgres/windows-x64@19.0.0-beta.20 pg@8.23.1` then `node tests/signoff-race.mjs`. A password-protected temporary server listens on loopback. Both sessions must wait for the same project lock. Only one may commit. The server stops after testing. Synthetic data remains in the ignored test directory.
 - After migration run `node --env-file=.env.local tests/hosted-signoff.mjs`. It checks read_signoff before creating a guest, races approvals and deletes the synthetic project. The guest Auth record remains. Deploy a normal build and verify /s/ returns private no-store, no-referrer and noindex. Repeat the flow in separate profiles without logging links.
+
+### Q19 production rerun
+
+In PowerShell set  to the quoted production origin without a trailing slash in a fresh shell with TEST_SIGNOFF unset. Run npm.cmd run test:e2e -- tests/e2e/signoff.spec.ts. This creates anonymous sessions and deletes the synthetic project during cleanup. Run node --env-file=.env.local tests/hosted-signoff.mjs separately for the concurrency check.

@@ -76,7 +76,7 @@ C + A + B · 8% · F9
 
 ## CP07 Lock client-approved versions
 
-Implementation started early by request on an isolated branch. The checkboxes track code completion. Hosted verification remains open.
+Implementation started early by request on an isolated branch. The checkboxes track code completion. Hosted Q19 passed on 1 Jan 2027.
 
 C + A · 6% · F10
 

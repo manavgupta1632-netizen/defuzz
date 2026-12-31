@@ -8,3 +8,5 @@ Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (publishable key)
 
 Verify Q12 and Q17 in docs/QA.md. Check a guest save, a reload, a competing edit, denial from the second profile, Google linking without a change of user ID, sign out, sign in and confirmed deletion. Local copies remain accessible in the browser profile after sign out.
 For a CP06 database migrated through 20261231155112, apply only 20261231180000_client_signoff.sql once. Verify hosted Q19 before deploying CP07.
+
+Defuzz production already received 20261231180000_client_signoff.sql manually. Hosted Q19 passed on 1 Jan 2027. The migration ledger still ends at 20261231155112. Compare the deployed schema and reconcile migration history before automated pushes. Do not replay CP07 on production.

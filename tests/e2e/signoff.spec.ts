@@ -44,12 +44,46 @@ if(process.env.TEST_SIGNOFF==="1")test("Q19 owner and phone sign the identical s
     await page.addInitScript(data=>localStorage.setItem("sb-cp07-auth-token",JSON.stringify(data)),session);
     await page.route("**/auth/v1/**",route=>route.fulfill({json:session.user}));
     await page.goto("/app/saved/?kind=cloud&id="+id);
+    await verifySignoff(page,mobile);
+  }finally{await mobile.close();await db.close()}
+});
+
+if(process.env.LIVE_SIGNOFF_URL)test("Q19 live sign-off in two independent profiles",async({page,browser})=>{
+  test.setTimeout(240000);
+  const root=process.env.LIVE_SIGNOFF_URL;
+  const mobile=await browser.newPage({viewport:{width:375,height:812}});
+  const title="Q19 synthetic "+crypto.randomUUID();
+  await page.goto(root+"/app/new/");
+  await page.getByLabel("Client request").fill("Five pages for a bakery website. Owner only.");
+  await page.getByText("Check privacy").click();
+  await page.getByText("Review request").click();
+  await page.getByLabel("Project brief",{exact:true}).fill("Five pages");
+  await page.getByLabel("Questions",{exact:true}).fill("Private draft");
+  await page.getByRole("button",{name:"Save brief"}).click();
+  await page.getByLabel("Brief title").fill(title);
+  await page.getByRole("combobox",{name:"Storage"}).selectOption("cloud");
+  await page.getByText("Save to cloud").click();
+  try{
+    await expect(page.getByText(/Saved v1/)).toBeVisible({timeout:30000});
+    await verifySignoff(page,mobile);
+  }finally{
+    await mobile.close();
+    await page.goto(root+"/app/");
+    const remove=page.getByRole("button",{name:"Delete "+title,exact:true});
+    await expect(remove).toBeVisible({timeout:20000});
+    page.once("dialog",d=>d.accept());
+    await remove.click();
+    await expect(page.getByText("Your shelf is empty")).toBeVisible({timeout:20000});
+  }
+});
+
+async function verifySignoff(page:Page,mobile:Page){
     await page.getByText("Preview for approval · v1").click();
     const issue=async()=>{
       await page.getByText("Create approval link").click();
       const link=await page.getByLabel("Private approval link").inputValue();
       await mobile.goto(link);
-      await expect(mobile.getByText("Five pages")).toBeVisible();
+      await expect(mobile.getByText("Five pages",{exact:true})).toBeVisible({timeout:15000});
       expect(mobile.url().includes("#")).toBe(false);
       await expect(mobile.locator("body")).not.toContainText("Owner only");
       await expect(mobile.locator("body")).not.toContainText("Private draft");
@@ -94,5 +128,4 @@ if(process.env.TEST_SIGNOFF==="1")test("Q19 owner and phone sign the identical s
     await expect(page.locator(".sealSheet")).toContainText("Five pages");
     await expect(page.locator(".sealSheet")).not.toContainText("Seven pages");
     await expect(page.getByText("Start a new draft")).toHaveCount(0);
-  }finally{await mobile.close();await db.close()}
-});
+}
