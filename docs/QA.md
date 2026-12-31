@@ -78,3 +78,10 @@ Revision 868c609, Windows Chrome and clean GitHub Actions. All 62 unit and 15 lo
 - Q26 — changed status, checked removal from checklist, verified original evidence, undid the correction and added a missing budget with owner attribution.
 - Q28 — downloaded Markdown and rendered a Chrome PDF with the original email revealed. Checked edited checklist, unresolved placeholders and absence of the email. Print routing and print media were tested separately. Native printer dialogs and other browser engines were not tested.
 CP05 — tests/unit/database.test.ts covers clean migrations, two identities, rollback, stale writes, revocation, immutable approvals and deletion. tests/unit/cloud.test.ts mocks guest linking. tests/e2e/shelf.spec.ts covers browser consent, masking, history, competing tabs and deletion. Real hosted API and Google checks remain separate.
+
+### CP05 hosted verification
+
+Use a dedicated project or synthetic data only. Each command creates two anonymous Auth users. The tests remove their own briefs after success. Anonymous Auth records remain.
+- Q12 — run `node --env-file=.env.local tests/hosted-ownership.mjs` with the two public client settings.
+- Q17 — set TEST_HOSTED=1 and SHELF_TEST_URL to the deployed /app/new/ URL and run `npm run test:e2e -- tests/e2e/shelf.spec.ts -g "hosted guest"`. The test intercepts the outbound Google page before consent.
+- Manual Q17 — in a fresh browser profile save a synthetic cloud brief, note its saved URL, and choose Link Google account from My briefs. Complete consent using an unlinked Google identity. Confirm the same URL and version reopen after sign out and Google sign-in. Verify the exact /app/ redirect is allowed in the Supabase dashboard if the callback lands elsewhere.

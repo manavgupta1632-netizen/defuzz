@@ -1,5 +1,52 @@
 import {test,expect,type Page} from "@playwright/test";
 const startUrl=process.env.SHELF_TEST_URL||"/app/new/";
+if(process.env.TEST_HOSTED==="1") test("hosted guest isolation and Google handoff",async({page,browser})=>{
+  test.setTimeout(150000); page.setDefaultTimeout(15000);
+  const second=await browser.newPage(); second.setDefaultTimeout(15000);
+  const shelf=new URL("/app/",new URL(startUrl,"http://127.0.0.1:4199")).href;
+  try{
+    for(const p of [page,second]){
+      await prepare(p);
+      await p.getByRole("button",{name:"Save brief"}).click();
+      await p.getByLabel("Brief title").fill(p===page?"Synthetic A":"Synthetic B");
+      await p.getByRole("combobox",{name:"Storage"}).selectOption("cloud");
+      await p.getByText("Save to cloud").click();
+      await expect(p.getByText("Saved v1 · History")).toBeVisible({timeout:20000});
+      await p.reload();
+      await expect(p.locator(".sourceText")).toContainText("[EMAIL_1]",{timeout:15000});
+    }
+    await second.goto(page.url());
+    await expect(second.getByText("Brief unavailable")).toBeVisible();
+    await second.goto(shelf);
+    await expect(second.getByText("Synthetic B")).toBeVisible();
+    await expect(second.getByText("Synthetic A")).toHaveCount(0);
+    const stale=await page.context().newPage();
+    await stale.goto(page.url());
+    await expect(stale.getByText("Save v2")).toBeVisible();
+    for(const p of [page,stale]){
+      await p.getByText("Save v2").click();
+      await p.getByText("Save to cloud").click();
+      await expect(p.getByText(p===page?/Saved v2/:/changed in another tab/)).toBeVisible({timeout:15000});
+    }
+    await stale.close();
+    await page.goto(shelf);
+    await page.route("https://accounts.google.com/**",route=>route.fulfill({body:"Consent boundary"}));
+    await page.getByText("Link Google account").click();
+    await expect.poll(()=>new URL(page.url()).hostname,{timeout:15000}).toBe("accounts.google.com");
+  }finally{
+    for(const p of [page,second]){
+      await p.goto(shelf);
+      await expect(p.getByRole("status")).not.toHaveText("Opening your shelf…",{timeout:15000});
+      const button=p.getByRole("button",{name:p===page?"Delete Synthetic A":"Delete Synthetic B"});
+      if(await button.count()){
+        p.once("dialog",d=>d.accept());
+        await button.click();
+        await expect(p.getByText("Your shelf is empty")).toBeVisible();
+      }
+    }
+    await second.close();
+  }
+});
 async function prepare(page:Page){
   await page.goto(startUrl);
   await page.getByLabel("Client request").fill("A modern website for juniper824@example.invalid with a contact form.");
