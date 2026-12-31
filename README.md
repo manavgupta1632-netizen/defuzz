@@ -3,13 +3,13 @@
 
 Turn a client message into a brief with source quotes, ask about open decisions, record agreement on a specific version and review subsequent changes.
 
-[**Open the live preview**](https://defuzz-blue.vercel.app) · [Try a sample](https://defuzz-blue.vercel.app/app/sample/) Try a synthetic request, choose **Check privacy**, edit the masked copy and select any additional names or addresses to mask. Choose **Review request** after checking the copy. If new identifiers are detected, confirm the revised preview again. Inspect matched phrases and edit or copy the three outputs. Local rules cover common English website requests and selected Roman Hindi phrases. Conflicts stay open, exclusions stay off the checklist and clarification questions are available in English or Hinglish. They can miss details or misread intent. Use synthetic text and check every match. No data is saved, no hosted model is called and client links are not available yet.
+[**Open the live preview**](https://defuzz-blue.vercel.app) · [Try a sample](https://defuzz-blue.vercel.app/app/sample/) Try a synthetic request, choose **Check privacy**, edit the masked copy and select any additional names or addresses to mask. Choose **Review request** after checking the copy. If new identifiers are detected, confirm the revised preview again. Inspect matched phrases and edit or copy the three outputs. Local rules cover common English website requests and selected Roman Hindi phrases. Conflicts stay open, exclusions stay off the checklist and clarification questions are available in English or Hinglish. They can miss details or misread intent. Use synthetic text and check every match. Choose Save brief to keep the reviewed copy and edits in this browser profile. My briefs opens history and deletion. No hosted model is called. Client links are pending.
 
 ## Run locally
 
 Use Node 24 and npm. Run `npm ci`, then `npm run dev` and open http://localhost:3000. No keys or accounts are required. Leave NEXT_PUBLIC_BASE_PATH unset for local use.
 
-Check with `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, then `npm run test:e2e`. Local smoke tests use installed Chrome. CI installs Playwright Chromium. The production build emits static files under out/. Revisit static export before adding server routes in CP05.
+Check with `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, then `npm run test:e2e`. Local smoke tests use installed Chrome. CI installs Playwright Chromium. The production build emits static files under out/. See [optional cloud setup](supabase/migrations/README.md).
 
 ## Start here
 1. Read the [current handoff](docs/STATUS.md) and open the first incomplete checkpoint.

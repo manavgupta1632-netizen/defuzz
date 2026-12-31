@@ -1,6 +1,6 @@
 # Handoff
 
-**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP05.1 data model and ownership policies (not started), in parallel with CP00.2–3 evidence and proposal reconciliation. Lead to verify official group filing instructions before submission. Static guest review only. No provider or database.
+**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP05.2 hosted Auth and API verification, in parallel with CP00.2–3 evidence and proposal reconciliation. Lead to verify official group filing instructions before submission. Browser saves live. Supabase migrated. Cloud controls hidden pending Auth.
 
 [Commit checklist](PLAN.md) · [Tests](QA.md) · [Decisions](RECORDS.md)
 
@@ -11,7 +11,7 @@
 | CP02 | Protect input before transmission | Passed for guest editor | [CI 6659f4a](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52952018722) and [live privacy preview](https://defuzz-blue.vercel.app/app/new/) | 31 Dec 2026 |
 | CP03 | Extract and verify requirements | Passed for local rules | [Clean CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52955137770) and [QA results](QA.md) | 31 Dec 2026 |
 | CP04 | Finish the standalone review flow | Passed | [Clean CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52958913670) and [live sample](https://defuzz-blue.vercel.app/app/sample/) | 31 Dec 2026 |
-| CP05 | Persist projects and version history | Pending | — | — |
+| CP05 | Persist projects and version history | In progress | b81539b, c486236, 9160483 | Q12/Q17 hosted API and Google pending |
 | CP06 | Collect and apply client answers | Pending | — | — |
 | CP07 | Lock client-approved versions | Pending | — | — |
 | CP08 | Compare new work to approved scope | Pending | — | — |
@@ -37,3 +37,4 @@ Use Ready → In progress → Review → Passed, or Blocked / Deferred with reas
 - CP03.1–3 (9b574f4, 2639ef6, 035fc77) — 20 frozen examples, 58 unit tests and 9 local browser tests passed. All 6 targeted signed-out tests passed on Vercel. No live provider, optional adapter verified with stubs only. Next checkpoint has not started. See QA and RECORDS for known limits.
 
 - CP04.1–3 (7189f72, a780a7d, 868c609) — local lint, typecheck, build, 62 unit and 15 browser tests passed. 12 signed-out checks passed against Vercel. Desktop and phone layouts reviewed. No persistence, authentication or links added. CP05 not started.
+- CP05 — lint, typecheck, static build, 65 unit tests, 17 local browser tests and 14 live Vercel checks passed. Two hosted migrations applied. All 10 tables have RLS. Hosted rollback test passed with two simulated identities. Enable guest sign-in, manual linking and Google, then verify Q12 and Q17 via real sessions before CP06.
