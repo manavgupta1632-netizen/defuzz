@@ -38,3 +38,4 @@ Use Ready → In progress → Review → Passed, or Blocked / Deferred with reas
 
 - CP04.1–3 (7189f72, a780a7d, 868c609) — local lint, typecheck, build, 62 unit and 15 browser tests passed. 12 signed-out checks passed against Vercel. Desktop and phone layouts reviewed. No persistence, authentication or links added. CP05 not started.
 - CP05 — lint, typecheck, static build, 65 unit tests, 17 local browser tests and 14 live Vercel checks passed. Two hosted migrations applied. All 10 tables have RLS. Hosted rollback test passed with two simulated identities. Enable guest sign-in, manual linking and Google, then verify Q12 and Q17 via real sessions before CP06.
+- CP05 follow-up — matched both migration filenames to hosted history. Signed-out REST requests to projects, brief_versions, messages and share_links returned 401. Anonymous and Google sign-in still disabled.
