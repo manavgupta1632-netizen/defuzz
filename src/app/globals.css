@@ -259,3 +259,5 @@ body:has(.replies) header .action{display:none}
 .criterion small{display:block;color:#674b36}
 .criterion label{white-space:nowrap;cursor:pointer;padding:12px 4px}
 .criterion input{accent-color:var(--rust)}
+@media(max-height:520px){.workspace .toolbar{position:static}}
+.workspace :focus-visible{scroll-margin-block:112px 24px}

@@ -51,7 +51,7 @@ function Decisions({text,back}:{text:string;back:()=>void}){
   }
   return <section className="desk scopeReview">
     <p className="label">Scope review · Approved v{version.revision}</p>
-    <h1>What changed?</h1>
+    <h1 data-review-start tabIndex={-1}>What changed?</h1>
     <p>Local rules can miss details. Check each quote. Omitted work stays in scope. Clarify uncertain wording before including it.</p>
     <div className="row">{kinds.map(k=><span key={k}>{k} · {rows.filter(r=>r.kind===k).length}</span>)}</div>
     <details><summary>Masked follow-up</summary><p className="sourceText">{text}</p></details>

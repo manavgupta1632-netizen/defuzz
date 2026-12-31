@@ -4,7 +4,7 @@ export default function Readiness({report,change}:{report:ReturnType<typeof read
   const {score,rows,earned,total,count,applicable}=report;
   const excluded=rows.filter(r=>r.excluded).map(r=>r.id);
   return <details className="readiness">
-    <summary>
+    <summary data-review-start>
       <strong>{score===null?"N/A":score+"%"}</strong>
       <span aria-live="polite">Brief readiness · {count}/{applicable} settled · {excluded.length} excluded</span>
       <span className="ticks" aria-hidden>{rows.map(r=><i key={r.id} style={{flexGrow:r.weight}}

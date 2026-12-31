@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
 import { labelPattern, mask, problem, type Span } from "@/lib/privacy/mask";
 import {mixedSample} from "@/data/sample";
@@ -29,6 +29,9 @@ export default function PrivacyPreview({sample,isSample,reviewer:Reviewer,follow
   const history=useRef<Span[]>([]);
   const current=draft ?? original;
   const warning=problem(current);
+  useEffect(()=>{
+    if(approved!==null)document.querySelector<HTMLElement>("[data-review-start]")?.focus();
+  },[approved]);
 
   function focusField(){
     requestAnimationFrame(()=>field.current?.focus());
