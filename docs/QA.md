@@ -68,3 +68,12 @@ Frozen synthetic examples in tests/requests/gold.ts (9b574f4), evaluated on 035f
 Additional regressions exercise invalid dates, equivalent counts, conflicting ownership, multiline requests, feature questions, ranges and payment variants. Initial issues included meeting dates treated as launch dates and the upper bound of a range treated as a fixed count. Rerun npm test and the Playwright suite after changes. Do not generalize these results to unrestricted free text. Unrecognized phrases, unfamiliar languages, long-distance negations and ambiguous ownership still need human review.
 
 Provider tests are isolated simulations. No API key, live model or model error UI in the static release. Before enabling remote suggestions, verify real transport failure handling, input retention, shared quotas, redaction and consent. Keep all suggestions out of the brief until explicitly reviewed.
+
+## CP04 workspace · 31 December 2026
+
+Revision 868c609, Windows Chrome and clean GitHub Actions. All 62 unit and 15 local browser tests passed. All 12 applicable workspace, privacy and extraction tests passed in signed-out Chrome against Vercel. Reviewed live 390 and 1280 px screenshots. Early runs matched the wrong dropdown selector. Switching to the accessible combobox name resolved the test failure.
+
+- F4 — keyboard selection targeted the second identical quote at both widths and Escape returned to its point. Unmasked original is separately revealed on demand.
+- Q16 — simulated successful clipboard writes and denied permission for all three outputs. Verified exact selected fallback text, top five and expanded copy, attribution and manual draft preservation. Real OS clipboard contents were not changed.
+- Q26 — changed status, checked removal from checklist, verified original evidence, undid the correction and added a missing budget with owner attribution.
+- Q28 — downloaded Markdown and rendered a Chrome PDF with the original email revealed. Checked edited checklist, unresolved placeholders and absence of the email. Print routing and print media were tested separately. Native printer dialogs and other browser engines were not tested.

@@ -50,9 +50,9 @@ A + D · 10% · F1–F8
 
 **Exit gate** — Pass Q16. From a fresh browser paste, mask, review, correct and copy without waiting for client links. Demo this milestone before adding dependencies.
 
-- [ ] **CP04.1** `feat: link review to evidence` — Show original and brief side by side, keyboard-accessible quote activation and mobile stacking. Show source message for each item.
-- [ ] **CP04.2** `feat: edit brief and checklist` — Preserve attribution, support manual status correction and Markdown download plus printable PDF output (Q28), unresolved placeholders, empty state and undo before save.
-- [ ] **CP04.3** `feat: rank edit and copy questions` — Show top five then expand, support clean independent copies of all outputs and clipboard failure fallback.
+- [x] **CP04.1** `feat: link review to evidence` — Show original and brief side by side, keyboard-accessible quote activation and mobile stacking. Show source message for each item.
+- [x] **CP04.2** `feat: edit brief and checklist` — Preserve attribution, support manual status correction and Markdown download plus printable PDF output (Q28), unresolved placeholders, empty state and undo before save.
+- [x] **CP04.3** `feat: rank edit and copy questions` — Show top five then expand, support clean independent copies of all outputs and clipboard failure fallback.
 
 ## CP05 Persist projects and version history
 

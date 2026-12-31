@@ -20,3 +20,7 @@ Check with `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, the
 [GitHub checkpoints](https://github.com/manavgupta1632-netizen/defuzz/issues) · [Decision and disclosure log](docs/RECORDS.md)
 
 Public repository. Use synthetic examples only. Never post client messages, raw interviews, share links, credentials or private screenshots in issues, logs or commits.
+
+## Review and export
+
+Select a point to jump to its original wording in the reviewed copy. Press Escape to return. Edit a status or fill a gap to update generated sections. Manually edited sections stay intact until you choose **Use generated version**. Expand the remaining questions before exporting if you want the full list. Use **Markdown** for a download or **Print / PDF** to save via the browser. Check new edits for private details. Leaving the editor clears this draft.
