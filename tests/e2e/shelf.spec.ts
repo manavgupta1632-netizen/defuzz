@@ -107,7 +107,7 @@ test("Q17 explicit save, reload, stale tab, historical copy and confirmed deleti
   await page.getByRole("link",{name:"My briefs"}).click();
   await page.getByText("Juniper bakery").click();
   await expect(page.getByLabel("Checklist",{exact:true})).toHaveValue("Version two");
-  await page.locator("summary").click();
+  await page.locator(".versions summary").click();
   await page.getByRole("link",{name:/Version 1 · draft/}).click();
   await expect(page.getByLabel("Checklist",{exact:true})).toHaveValue("Version one");
   await expect(page.getByText("Save brief",{exact:true})).toBeVisible();
@@ -116,7 +116,7 @@ test("Q17 explicit save, reload, stale tab, historical copy and confirmed deleti
   await page.getByText("Save in this browser").click();
   await expect(page.getByText("Bakery copy · Version 1 · Version history")).toBeVisible();
   await expect(page.getByText(/Viewing a snapshot/)).toHaveCount(0);
-  await page.locator("summary").click();
+  await page.locator(".versions summary").click();
   await expect(page.locator(".versions a")).toHaveCount(1);
   await page.getByRole("link",{name:"My briefs"}).click();
   page.once("dialog",d=>d.accept());
