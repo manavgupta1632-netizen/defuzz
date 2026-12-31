@@ -201,3 +201,15 @@ textarea{display:block;border:1px solid #b9a482;resize:vertical;width:100%;min-h
 .bookRow button{width:44px;justify-content:center}
 @media print{.versions,.savedPage>p{display:none}}
 @media(max-width:540px){.workspace .toolbar{position:static}}
+.mail{max-width:850px;margin:18px auto;padding:18px 24px;background:#fff6de;color:#392d22;border-left:5px solid #903e24;box-shadow:0 4px 12px #462d1626;overflow-wrap:anywhere}
+.mail summary{cursor:pointer;font-weight:700}
+.mail label,.mail p,.mail h2{display:block;margin:16px 0}
+.mail input[readonly]{width:100%;margin-top:12px;padding:12px}
+.mail input[type=checkbox],.reply input{width:18px;height:18px;accent-color:#84371d;vertical-align:middle}
+.replies{overflow-wrap:anywhere}
+.replies fieldset{min-width:0;border:none;padding:0}
+.replies legend,.mail h2{font:600 32px var(--serif)}
+.reply{border-top:1px dashed #987b55;padding:20px 0;margin-top:15px}
+.reply textarea{margin:10px 0;min-height:96px}
+body:has(.replies) header .action{display:none}
+@media print{.mail{display:none}}
