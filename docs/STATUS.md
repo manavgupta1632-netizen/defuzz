@@ -29,3 +29,5 @@ Use Ready → In progress → Review → Passed, or Blocked / Deferred with reas
 - Commands, Q IDs, actual results, skipped checks and sanitized proof
 - Decisions, risks, blockers and outstanding review
 - Next exact action and owner
+
+- CP01 design revision — open-book landing and review, ruled input pages, interactive bakery questions. Build, lint and desktop/mobile Playwright passed. Verified live at 1280 and 390 with reduced motion. CP02 remains next.

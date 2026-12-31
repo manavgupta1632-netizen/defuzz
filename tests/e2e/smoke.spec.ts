@@ -7,6 +7,11 @@ for(const width of [390,1280]){
    await page.keyboard.press("Tab");
    await expect(page.getByRole("link",{name:"defuzz"})).toBeFocused();
    await expect(page.locator(":focus-visible")).toHaveCount(1);
+   await page.getByRole("button",{name:"See questions"}).click();
+   await expect(page.getByText("Which five pages do you need?")).toBeVisible();
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+   await page.getByRole("button",{name:"Back to review"}).click();
+   await expect(page.getByText("Confirmed",{exact:true})).toBeVisible();
    await page.getByText("Try a sample").click();
    await expect(page.getByLabel("Client request")).toHaveValue(/bakery/);
    await page.getByText("Review request").click();

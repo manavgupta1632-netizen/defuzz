@@ -34,7 +34,7 @@ export default function Editor({isSample=false}:{isSample?:boolean}){
    <p>{text.length} / 8,000</p>
    <div className="row"><button className="button" disabled={!interactive || !text.trim()} onClick={()=>show(true)}>Review request <ArrowRight size={17}/></button>
    {!text&&<button className="action" disabled={!interactive} onClick={()=>set(sample)}>Use sample</button>}</div>
- </section>:<div className="spread" style={{alignItems:"start",width:"100%"}}>
+ </section>:<div className="spread binding">
    <section className="desk">
     <p className="label">{text===sample?"Sample":"Original request"}</p>
     <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{result.items.map((item,i)=><span key={item.start}>{text.slice(i?result.items[i-1].start+result.items[i-1].quote.length:0,item.start)}<mark className={item.unclear?"":"green"}>{item.quote}</mark></span>)}{text.slice(result.items.length?result.items.at(-1)!.start+result.items.at(-1)!.quote.length:0)}</p>
