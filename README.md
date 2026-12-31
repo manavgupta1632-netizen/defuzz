@@ -3,7 +3,7 @@
 
 Turn a client message into a brief with source quotes, ask about open decisions, record agreement on a specific version and review subsequent changes.
 
-**Foundation preview.** Try a synthetic request, inspect matched phrases and edit or copy the three outputs. The early English rules cover a limited set of website terms. They can miss details or misread intent. Use synthetic text and check every match. No data is saved, no hosted model is called and client links are not available yet.
+[**Open the live preview**](https://defuzz-blue.vercel.app) · [Try a sample](https://defuzz-blue.vercel.app/app/sample/) Try a synthetic request, inspect matched phrases and edit or copy the three outputs. The early English rules cover a limited set of website terms. They can miss details or misread intent. Use synthetic text and check every match. No data is saved, no hosted model is called and client links are not available yet.
 
 ## Run locally
 

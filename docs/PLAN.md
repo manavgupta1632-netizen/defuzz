@@ -21,8 +21,8 @@ A + C · 10%
 **Exit gate** — Fresh clone builds. Landing buttons reach their destinations. Verify keyboard focus and a narrow screen. Record deployment URL and CI run.
 
 - [x] **CP01.1** `chore: scaffold application` — Follow CONTRIBUTING. Pin dependencies, add fake provider mode, environment validation and src/app, components, lib, data, tests and supabase/migrations boundaries.
-- [ ] **CP01.2** `ci: enforce application checks` — Add lint, type checking, Vitest, build and Playwright smoke test to CI. Fail on a broken route. Never supply live secrets to forks.
-- [ ] **CP01.3** `feat: establish book theme` — Add accessible tokens, landing page, sample entry, responsive workspace shell and empty dashboard. Deploy a preview with synthetic data.
+- [x] **CP01.2** `ci: enforce application checks` — Add lint, type checking, Vitest, build and Playwright smoke test to CI. Fail on a broken route. Never supply live secrets to forks.
+- [x] **CP01.3** `feat: establish book theme` — Add accessible tokens, landing page, sample entry, responsive workspace shell and empty dashboard. Deploy a preview with synthetic data.
 
 ## CP02 Protect input before transmission
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { sample } from "@/data/sample";
 import { review } from "@/lib/review";
 import { ArrowRight, Copy } from "lucide-react";
@@ -17,7 +17,9 @@ function Output({name,initial}:{name:string;initial:string}){
     }}><Copy size={16}/>Copy {name.toLowerCase()}</button><span role="status">{status}</span></section>
 }
 
+const subscribe = () => () => {};
 export default function Editor({isSample=false}:{isSample?:boolean}){
+ const interactive = useSyncExternalStore(subscribe, () => true, () => false);
 
  const [text,set]=useState(isSample?sample:"");
  const [ready,show]=useState(false);
@@ -28,10 +30,10 @@ export default function Editor({isSample=false}:{isSample?:boolean}){
    <p className="label">{text===sample?"Sample request":"New brief"}</p>
    <h1>What did your client say?</h1>
    <p>Paste one request. This preview uses local rules and keeps your text in memory only.</p>
-   <textarea aria-label="Client request" placeholder="Paste a client email or chat message…" maxLength={8000} rows={8} value={text} onChange={e=>set(e.target.value)}/>
+   <textarea disabled={!interactive} aria-label="Client request" placeholder="Paste a client email or chat message…" maxLength={8000} rows={8} value={text} onChange={e=>set(e.target.value)}/>
    <p>{text.length} / 8,000</p>
-   <div className="row"><button className="button" disabled={!text.trim()} onClick={()=>show(true)}>Review request <ArrowRight size={17}/></button>
-   {!text&&<button className="action" onClick={()=>set(sample)}>Use sample</button>}</div>
+   <div className="row"><button className="button" disabled={!interactive || !text.trim()} onClick={()=>show(true)}>Review request <ArrowRight size={17}/></button>
+   {!text&&<button className="action" disabled={!interactive} onClick={()=>set(sample)}>Use sample</button>}</div>
  </section>:<div className="spread" style={{alignItems:"start",width:"100%"}}>
    <section className="desk">
     <p className="label">{text===sample?"Sample":"Original request"}</p>
