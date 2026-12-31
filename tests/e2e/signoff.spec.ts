@@ -12,6 +12,7 @@ if(process.env.TEST_SIGNOFF==="1")for(const mixed of [false,true])test(mixed?"Q0
     brief:{base:"Original",value:"Five pages"} }},language:"en",expanded:false,pending:["Budget"],
     outputs:{brief:"Original",checklist:"Deliver site",en:"Private draft",hi:"",enMore:"",hiMore:""}};
   const mobile=await browser.newPage({viewport:{width:375,height:812}});
+  let dropped=false;
   try{
     await db.exec(`create role authenticated;create role anon;create schema auth;
       create table auth.users(id uuid primary key); insert into auth.users values ('${owner}');
@@ -41,10 +42,17 @@ if(process.env.TEST_SIGNOFF==="1")for(const mixed of [false,true])test(mixed?"Q0
           else if(op==="questions")json=(await db.query("select * from questions where revision=$1 order by priority",[revision])).rows;
           else if(op==="client_answers")json=(await db.query("select a.*,json_build_object('masked_text',m.masked_text) messages from client_answers a left join messages m on m.id=a.message_id where a.revision=$1 and a.review_state='pending'",[revision])).rows;
           else if(op==="review_answers")json=await scalar("review_answers($1,$2,$3,$4,$5)",[body.p_id,body.p_rev,body.p_link,body.p_choices,body.p_snapshot]);
-          else if(op==="save_brief")json=await scalar("save_brief($1,$2,$3,$4)",[body.p_id,body.p_revision,body.p_owner,body.p_snapshot]);
+          else if(op==="save_brief"){
+            json=await scalar("save_brief($1,$2,$3,$4)",[body.p_id,body.p_revision,body.p_owner,body.p_snapshot]);
+            // Q10: commit the insert, then lose only its acknowledgement.
+            if(mixed&&!dropped){dropped=true;return route.abort("internetdisconnected")}
+          }
           else json=[];
           await route.fulfill({json});
-        }catch{await route.fulfill({status:400,json:{message:"Unavailable"}})}
+        }catch(e){
+          const code=(e as {code?:string}).code;
+          await route.fulfill({status:400,json:{message:"Unavailable",code}});
+        }
       });
     }
     await intercept(page);await intercept(mobile);

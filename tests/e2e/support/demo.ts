@@ -22,6 +22,11 @@ export async function demo(page:Page,mobile:Page,root:string,fixture?:(text:stri
   await page.getByLabel("Brief title").fill(title);
   await page.getByRole("combobox",{name:"Storage"}).selectOption("cloud");
   await page.getByText("Save to cloud").click();
+  if(fixture){
+    await expect(page.locator("dialog [role=alert]")).toContainText("Storage unavailable",{timeout:15000});
+    await expect(page.getByLabel("Brief title")).toHaveValue(title);
+    await page.getByText("Save to cloud").click();
+  }
   await expect(page.getByText(/Saved v1/)).toBeVisible({timeout:20000});
   try{
     await page.getByText("Send questions · saved v1").click();
@@ -38,6 +43,7 @@ export async function demo(page:Page,mobile:Page,root:string,fixture?:(text:stri
     await page.locator(".reply select").selectOption("accept");
     await page.getByText("Apply review").click();
     await page.getByText("Open the new version").click();
+    await expect(page.locator(".versions a")).toHaveCount(2,{timeout:15000});
     await expect(score).toHaveText("10%",{timeout:15000});
     await page.getByText("Preview for approval · v2").click();
     await page.getByText("Create approval link").click();
