@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { sample } from "@/data/sample";
 import { review } from "@/lib/review";
+import Evidence from "./Evidence";
 import PrivacyPreview from "./PrivacyPreview";
 import { Copy } from "lucide-react";
 
@@ -28,7 +29,7 @@ function briefText(quote:string){
   return quote.replace(/\s+(?:bhi ho|chahiye)$/i,"");
 }
 
-function Review({text,back}:{text:string;back:()=>void}){
+function Review({text,back,original}:{text:string;back:()=>void;original:React.ReactNode}){
  const result=useMemo(()=>review(text),[text]);
  const [hinglish,setHinglish]=useState(false);
  const translated=useMemo(()=>review(text,"hi").questions.join("\n"),[text]);
@@ -36,15 +37,13 @@ function Review({text,back}:{text:string;back:()=>void}){
  const facts=[...new Set(confirmed.map(i=>i.category+" — "+briefText(i.quote)))];
  return <div className="spread binding">
    <section className="desk">
-    <p className="label">Reviewed copy</p>
-    <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{result.items.map((item,i)=><span key={item.start}>{text.slice(i?result.items[i-1].end:0,item.start)}<mark className={item.unclear?"":"green"}>{item.quote}</mark></span>)}{text.slice(result.items.at(-1)?.end ?? 0)}</p>
-    <h2>Review</h2>
-    <p>Check each match against the highlighted words. Local rules may miss details. Copy your edits before leaving.</p>
-    {result.items.map(item=><p key={item.start} style={{overflowWrap:"anywhere"}}><strong className={item.unclear?"maybe":"yes"}>{item.status}</strong> · {item.category} — “{item.quote}”{item.reason && <small className="reason">{item.reason}</small>}</p>)}
+    <Evidence text={text} items={result.items} original={original}/>
+    <a className="mobileJump" href="#draft">Return to draft ↑</a>
     {result.missing.map(name=><p key={name}><strong className="no">Missing</strong> · {name}</p>)}
     <button className="action" onClick={()=>{if(window.confirm("Return to the privacy preview? Output edits will be discarded."))back()}}>Edit preview</button>
    </section>
-   <section className="desk"><p className="label">Editable draft</p>
+   <section className="desk" id="draft"><p className="label">Editable draft</p>
+    <a className="mobileJump" href="#source">View source and review points ↓</a>
     <Output name="Project brief" initial={[...facts,...result.questions.map(q=>"To be confirmed — "+q)].join("\n")}/>
     <Output name="Checklist" initial={result.checklist.map(quote=>"[ ] "+quote).join("\n")||"To be confirmed"}/>
     <div className="language" role="group" aria-label="Question language">

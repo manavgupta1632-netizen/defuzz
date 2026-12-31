@@ -124,3 +124,21 @@ textarea{display:block;border:1px solid #b9a482;resize:vertical;width:100%;min-h
 .language{display:flex;gap:4px;margin-top:24px;border-bottom:1px solid var(--rule)}
 .language button{font-size:14px;cursor:pointer;padding:10px 14px;min-height:44px}
 .language button[aria-pressed=true]{color:var(--rust);font-weight:600;border-bottom:2px solid currentColor}
+
+/* The approved copy remains the coordinate system for every citation. */
+.sourceText,.point,.gap{overflow-wrap:anywhere}
+.sourceText{white-space:pre-wrap;font:500 23px/1.4 var(--serif)}
+.sourceText mark{scroll-margin:5rem}
+.sourceText mark.chosen{outline:2px solid var(--rust);outline-offset:2px;border-radius:2px}
+.point{border-top:1px solid var(--rule);padding:6px 0}
+.cite{display:grid;grid-template-columns:1fr auto;gap:4px;width:100%;text-align:left;padding:10px 6px;cursor:pointer}
+.cite svg{color:var(--rust)}
+.cite:hover,.cite[aria-pressed=true]{background:#ac612810}
+.citation,.cite small{grid-column:1/-1}
+.citation{font:500 21px/1.25 var(--serif)}
+.return,.mobileJump{color:var(--rust)}
+.mobileJump{display:none}
+@media(max-width:900px){
+  .spread #draft{grid-row:1}
+  .mobileJump{display:inline-block;padding-block:10px;font-weight:600;font-size:14px}
+}

@@ -13,7 +13,7 @@ const privateField = {
 type Props = {
   sample:string;
   isSample:boolean;
-  reviewer:React.ComponentType<{text:string;back:()=>void}>;
+  reviewer:React.ComponentType<{text:string;back:()=>void;original:React.ReactNode}>;
 };
 
 export default function PrivacyPreview({sample,isSample,reviewer:Reviewer}:Props){
@@ -67,7 +67,10 @@ export default function PrivacyPreview({sample,isSample,reviewer:Reviewer}:Props
     approve(draft);
   }
 
-  if(approved!==null) return <Reviewer text={approved} back={()=>{approve(null);focusField()}}/>;
+  if(approved!==null) return <Reviewer text={approved} original={original!==approved && <>
+    <button className="action" aria-expanded={reveal} onClick={()=>toggle(!reveal)}>{reveal?"Hide original":"Reveal original on this device"}</button>
+    {reveal && <p className="raw sourceText">{original}</p>}
+  </>} back={()=>{toggle(false);approve(null);focusField()}}/>;
 
   const count=(draft?.match(labelPattern) ?? []).length;
   const limit=<div className="limit">
