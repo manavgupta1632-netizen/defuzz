@@ -5,6 +5,14 @@ Turn a client message into a brief with source quotes, ask about open decisions,
 
 [**Open the live preview**](https://defuzz-blue.vercel.app) · [Try a sample](https://defuzz-blue.vercel.app/app/sample/) Try a synthetic request, choose **Check privacy**, edit the masked copy and select any additional names or addresses to mask. Choose **Review request** after checking the copy. If new identifiers are detected, confirm the revised preview again. Inspect matched phrases and edit or copy the three outputs. Local rules cover common English website requests and selected Roman Hindi phrases. Conflicts stay open, exclusions stay off the checklist and clarification questions are available in English or Hinglish. They can miss details or misread intent. Use synthetic text and check every match. Choose Save brief to keep the reviewed copy and edits in this browser profile. My briefs opens history and deletion. On the hosted app, choose Supabase cloud to save as a guest. Link Google before clearing browser data to retain guest access across devices. Browser copies stay on the device. No hosted model is called. For a cloud brief, open History & questions, expand Send questions and choose up to ten questions. Copy the one-time link before leaving. Anyone with the link can reply within seven days. Return to the saved brief to review, reject or ask again. Use synthetic content during testing.
 
+## Review a follow-up
+
+Open an approved cloud version in My briefs and choose **Compare a follow-up**. Check privacy, then compare the masked copy against that version’s brief and checklist. Try “Eight instead of five, remove payments, add booking, maybe a blog” with an approved five-page site that includes payments.
+
+Accept or reject each proposal. Check the preview, create one draft and send a fresh approval link. The owner sees the masked message and decisions in that version’s history. The client receives only the sign-off sheet. Typed names are unverified. Historical approvals support read-only comparisons.
+
+The comparison uses local English rules for page totals and a small set of website features. Check the wording and open questions yourself. Ambiguous items need clarification. Original evidence and questions remain available separately from the revised text.
+
 ## Run locally
 
 Use Node 24 and npm. Run `npm ci`, then `npm run dev` and open http://localhost:3000. No keys or accounts are required. Leave NEXT_PUBLIC_BASE_PATH unset for local use.

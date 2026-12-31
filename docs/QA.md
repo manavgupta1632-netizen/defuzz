@@ -101,6 +101,8 @@ Physical device gate — use a synthetic cloud project. Open History & questions
 - Windows race test — run `npm install --prefix private/pg-test --no-save --ignore-scripts @embedded-postgres/windows-x64@19.0.0-beta.20 pg@8.23.1` then `node tests/signoff-race.mjs`. A password-protected temporary server listens on loopback. Both sessions must wait for the same project lock. Only one may commit. The server stops after testing. Synthetic data remains in the ignored test directory.
 - After migration run `node --env-file=.env.local tests/hosted-signoff.mjs`. It checks read_signoff before creating a guest, races approvals and deletes the synthetic project. The guest Auth record remains. Deploy a normal build and verify /s/ returns private no-store, no-referrer and noindex. Repeat the flow in separate profiles without logging links.
 
-### Q19 production rerun
+### Q19 and Q20 production rerun
+
+The sign-off suite now compares a follow-up after approval. Reject all, accept two, reject a third, verify the masked save and replay it against hosted storage. Expect SQLSTATE 40001 and only two versions after reapproval. Confirm the new client sees neither rejected nor uncertain notes. Fork a third draft and reopen the locked original. The isolated CI variant uses PGlite and skips the hosted HTTP replay. See tests/unit/scope.test.ts for Q13–15, Q20, forged references and mixed requests.
 
 In PowerShell set $env:LIVE_SIGNOFF_URL to the quoted production origin without a trailing slash in a fresh shell with TEST_SIGNOFF unset. Run npm.cmd run test:e2e -- tests/e2e/signoff.spec.ts. This creates anonymous sessions and deletes the synthetic project during cleanup. Run node --env-file=.env.local tests/hosted-signoff.mjs separately for the concurrency check.

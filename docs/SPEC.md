@@ -16,7 +16,7 @@ The user pastes a messy request. Defuzz shows what the client said, what is ambi
 | F8 | Brief, checklist and questions have separate clean text copy controls and manual fallback. | Q16 |
 | F9 | /c/[token] exposes title and frozen questions only, no login. Typed or Not sure responses require owner review. | Q11, Q18 |
 | F10 | /s/[token] exposes snapshot and outstanding items only. Approve with typed name or request changes with note. Explain link possession and unverified identity. | Q19 |
-| F11 | /app/p/[id]/changes shows history and per-item scope decisions with source. | Q13–15, Q20 |
+| F11 | /app/saved/?kind=cloud&id=[id]&revision=[revision]&changes=1 compares an approval. The saved version shows history and per-item scope decisions with source. | Q13–15, Q20 |
 | F12 | Review masked text before sending any free text for processing. | Q08 |
 | F13 | Score and count explain completeness only. | Q21 |
 | F14 | Roman Hinglish input, original quotes, English brief, selectable English or Hinglish questions. | Q07 |

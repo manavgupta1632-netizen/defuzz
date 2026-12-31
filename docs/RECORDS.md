@@ -54,3 +54,7 @@ CP06 — The static deployment uses /c/#<secret> and Supabase RPCs for question 
 CP07 — The user requested implementation before the original Round 3 window. Preserve commit dates. The approval view shows saved title, version, edited brief, checklist and pending decision labels. Raw requests, draft questions and edit history stay private. Anyone holding the link may respond once. A typed name records the stated identity only. Change requests reopen the draft. A new save invalidates active links and retains the approved parent.
 
 CP07 shipped 1 Jan 2027. A typed name records a decision without verifying identity. Later edits fork a draft and preserve the approved snapshot.
+
+CP08 uses the static saved page with a changes query flag and an explicit revision. Only an approved cloud version can open comparison. Older approvals are read-only to avoid overwriting newer work. Compare the exact edited sign-off fields, identify lines by field and zero-based index within that approval and retain UTF-16 quote offsets in the masked message. Recompute before application. Ambiguous and covered rows never apply automatically.
+
+Store decisions on the resulting private version snapshot using the existing owner-scoped save transaction. Project ID plus expected revision serializes concurrent writes. A replay conflicts and the owner can reopen history. No new migration. Rejection-only sessions stay in memory. The revised text uses output edits so original extraction evidence and outstanding decisions remain unchanged.

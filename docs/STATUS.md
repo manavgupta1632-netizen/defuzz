@@ -1,6 +1,6 @@
 # Handoff
 
-**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP08 scope comparison (pending). Submission materials paused at user request. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
+**CP00.1 reviewed on 31 Dec 2026.** [Audit and filing conflict](CP00-AUDIT.md). Round 2 is open until 1 Jan 2027 10:00 IST. Next — CP09 readiness and Hinglish (pending). Submission materials paused at user request. Browser and cloud saves live. Supabase anonymous and Google providers enabled.
 
 [Commit checklist](PLAN.md) · [Tests](QA.md) · [Decisions](RECORDS.md)
 
@@ -14,7 +14,7 @@
 | CP05 | Persist projects and version history | Passed | b81539b, c486236, 9160483 | Q12 and Q17 verified |
 | CP06 | Collect and apply client answers | Passed | 3d9b82d, 693a1b5, b962955 | [CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52994666042) and physical phone test confirmed |
 | CP07 | Lock client-approved versions | Passed | 6d98a38, 2cb2046, bfcdf2f | Q19 local and live, 1 Jan 2027 |
-| CP08 | Compare new work to approved scope | Pending | — | — |
+| CP08 | Compare new work to approved scope | Passed | [CI 31b30be](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/53024403874) | Q13–15 and Q20, 1 Jan 2027 |
 | CP09 | Measure readiness and support Hinglish | Pending | — | — |
 | CP10 | Harden and validate the build | In progress | [Results](ROUND2-VALIDATION.md) · [CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/52996576121) | Independent testing pending |
 | CP11 | Rehearse and submit | Pending | — | — |
@@ -54,3 +54,7 @@ Use Ready → In progress → Review → Passed, or Blocked / Deferred with reas
 ## CP07 verified on 1 Jan 2027
 
 [Implementation CI](https://github.com/manavgupta1632-netizen/defuzz/actions/runs/53014688099), 67 unit checks and 20 browser checks passed. Hosted Q19 produced one winner under concurrent approval. Vercel deployment dpl_BSLSg8BzWRuxvhfACq7Gkyo9h1No passed live Q19 in two browser profiles including a simulated 375px client. Verified locked v1 after saving v2 and zero remaining Q19 test projects.
+
+## CP08 verified on 1 Jan 2027
+
+Commits aad80ab, 58c2540, e8a3ebc and 31b30be. Initial browser runs exposed duplicate React keys on the approval and question panels and a test replay header error. Both fixed. Lint, types, 80 unit tests, build and 20 browser tests passed. Production dpl_CQpo1zPQYuTgVfP7RmuK9Yd3Nqk8 passed a separate two-profile rerun with a 375px simulated client. Confirmed masked source, individual rejection, two accepted proposals in one draft, stale replay conflict, fresh v2 approval and intact original after v3. Zero Q19 synthetic projects left. Anonymous test accounts may remain.

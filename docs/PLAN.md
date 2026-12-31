@@ -92,9 +92,9 @@ B + C + A · 8% · F11
 
 **Exit gate** — Pass Q13–Q15 and Q20. Show original and revised versions after approval. Repeating an apply request cannot create duplicate drafts.
 
-- [ ] **CP08.1** `test: define comparison fixtures` — Include mixed edits, synonyms, unchanged wording, absent requirements and explicit removals.
-- [ ] **CP08.2** `feat: compare masked messages` — Compare only against selected approved version. Validate old item IDs and new quotes. Show all five categories and uncertainty.
-- [ ] **CP08.3** `feat: review changes and reapprove` — Accept or reject individually. Apply selected changes together to one new draft, preserve baseline and require fresh sign-off.
+- [x] **CP08.1** `test: define comparison fixtures` — Include mixed edits, synonyms, unchanged wording, absent requirements and explicit removals.
+- [x] **CP08.2** `feat: compare masked messages` — Compare only against selected approved version. Validate old item IDs and new quotes. Show all five categories and uncertainty.
+- [x] **CP08.3** `feat: review changes and reapprove` — Accept or reject individually. Apply selected changes together to one new draft, preserve baseline and require fresh sign-off.
 
 ## CP09 Measure readiness and support Hinglish
 
